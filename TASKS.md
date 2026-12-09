@@ -1,0 +1,184 @@
+# TASKS.md – Project Task Tracker (Begin to End)
+
+**How this file works**
+- `[ ]` = not started, `[x]` = completed. 
+- After finishing a task, Codex MUST change `[ ]` to `[x]` and append ` (done YYYY-MM-DD)`.
+- A task counts as complete only when its code works AND `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
+- Do not start a Part until every task in the previous Part is `[x]` (unless the owner says otherwise).
+- When a whole Part is finished, update the Progress table at the bottom.
+- If a task is blocked, write `BLOCKED: reason` under it instead of ticking it.
+
+---
+## PART 0 – Project Setup
+- [x] 0.1 Scaffold Next.js (App Router, TypeScript strict, pnpm) (done 2026-12-09)
+- [x] 0.2 Add Tailwind CSS + shadcn/ui (done 2026-12-09)
+- [x] 0.3 Add ESLint, Prettier, Vitest, Playwright (done 2026-12-09)
+- [x] 0.4 Add Zod env validation reading `.env.example` variables (done 2026-12-09)
+- [x] 0.5 Add design tokens (colours from `docs/03-DESIGN-SYSTEM.md`) as CSS variables + Tailwind theme (done 2026-12-09)
+- [x] 0.6 Add font, base layout, responsive container, toast/modal primitives (done 2026-12-09)
+- [x] 0.7 Configure Drizzle for Cloudflare D1 over HTTP; add `db:generate` and `db:migrate` scripts (done 2026-12-09)
+- [x] 0.8 Create GitHub-ready `.gitignore`, README run instructions (done 2026-12-09)
+- [x] 0.9 Verify: app runs locally, lint/typecheck/test pass (done 2026-12-09)
+
+## PART 1 – Database, Auth & Admin Setup
+- [x] 1.1 Write Drizzle schema for all tables in `docs/08-DATABASE-SCHEMA.md` (done 2026-12-09)
+- [ ] 1.2 Generate and run first migration on local/dev D1
+- [ ] 1.3 Configure Better Auth (email + password, Drizzle adapter)
+- [ ] 1.4 Enable `twoFactor` plugin (TOTP + backup codes); add `role` field (owner/developer)
+- [ ] 1.5 Build `/admin/setup` (SETUP_TOKEN + zero-admin guard, create account)
+- [ ] 1.6 Setup step: show QR code + manual secret once, verify first 6-digit code
+- [ ] 1.7 Setup step: show backup codes once, require confirmation
+- [ ] 1.8 Setup for second account (developer/owner) with separate secret
+- [ ] 1.9 Build `/admin/login` (password then TOTP challenge)
+- [ ] 1.10 Admin guard: middleware + server-side check on every admin page and API
+- [ ] 1.11 Rate limiting + lockout for login/TOTP
+- [ ] 1.12 Admin audit log helper
+- [ ] 1.13 Script `pnpm admin:reset-2fa <email>`
+- [ ] 1.14 Tests: setup disabled after admin exists; admin routes denied without 2FA
+
+## PART 2 – Admin Shell, Cars & Locations
+- [ ] 2.1 Admin layout: responsive sidebar with the 11 sections, mobile drawer, logout
+- [ ] 2.2 Vercel Blob upload helper (admin-only, compress, validate type/size)
+- [ ] 2.3 Car list page (search, status filter)
+- [ ] 2.4 Add car form (all fields, main + additional images)
+- [ ] 2.5 Edit car, change price/images, active/inactive toggle
+- [ ] 2.6 Archive/delete rule (archive if bookings exist)
+- [ ] 2.7 Pickup location list + add/edit form (charge, free toggle, image, coordinates, maps link)
+- [ ] 2.8 Location active/inactive + safe removal
+- [ ] 2.9 Seed script with sample cars and Kolkata locations (dev only)
+
+## PART 3 – Public Homepage
+- [ ] 3.1 Header + mobile menu
+- [ ] 3.2 Hero: image left / booking widget right; stacked on mobile
+- [ ] 3.3 Booking widget (location, pickup date, drop date, car, Book button) with validation
+- [ ] 3.4 Our Cars grid: 3 per row laptop, 2 tablet, 1 mobile
+- [ ] 3.5 Car card with all details + availability badge + Details/Book now
+- [ ] 3.6 Car details page/modal
+- [ ] 3.7 How it works section
+- [ ] 3.8 Pickup from anywhere in Kolkata section (free/charge display)
+- [ ] 3.9 Google Reviews section (summary card + review cards per screenshot)
+- [ ] 3.10 Smiles in Every Handover section
+- [ ] 3.11 Famous Spots in Kolkata section
+- [ ] 3.12 Final CTA: paragraph + Call / WhatsApp / Book buttons
+- [ ] 3.13 Footer with Admin Login link
+- [ ] 3.14 SEO, metadata, sitemap, robots; ISR + tag revalidation
+- [ ] 3.15 Responsive check at 360/390/768/1024/1280/1536px
+
+## PART 4 – Availability & Pricing Engine
+- [ ] 4.1 `lib/availability.ts` (overlap, buffer, service blocks, global stop, holds)
+- [ ] 4.2 `lib/pricing.ts` (days, extra hours, fees, add-ons, discount, snapshot)
+- [ ] 4.3 Unit tests for both (edge cases: 2d 6h, exact 24h, overlap boundaries)
+- [ ] 4.4 `/api/availability` (no cache)
+- [ ] 4.5 `/api/quote`
+- [ ] 4.6 Wire real availability into homepage badges and widget
+
+## PART 5 – Customer Booking Flow
+- [ ] 5.1 `/book` multi-step shell with prefilled values and progress bar
+- [ ] 5.2 Step 1: trip details incl. pickup/drop time and duration display
+- [ ] 5.3 Step 2: name, phone, WhatsApp, email
+- [ ] 5.4 R2 private bucket helper + presigned upload endpoint
+- [ ] 5.5 Step 3: Aadhaar + licence upload
+- [ ] 5.6 Step 3: live selfie capture
+- [ ] 5.7 Email OTP send/verify (Resend, rate limited, expiry)
+- [ ] 5.8 Step 4: admin-managed add-ons
+- [ ] 5.9 Step 5: payment choice (online / pay at pickup)
+- [ ] 5.10 Step 6: price breakdown, terms modal, accept checkbox
+- [ ] 5.11 `POST /api/bookings`: re-validate, atomic availability, price snapshot, terms version
+- [ ] 5.12 Capture IP (server-side), user agent, time zone, optional GPS + consent notice
+- [ ] 5.13 Booking activity log entries
+- [ ] 5.14 Success page with booking details + WhatsApp share link
+- [ ] 5.15 Confirmation emails to customer and admin
+- [ ] 5.16 Concurrency test: two bookings, same car/dates
+
+## PART 6 – Admin: Dashboard, Bookings, Customers
+- [ ] 6.1 Dashboard stat cards (live data)
+- [ ] 6.2 Monthly calendar with car filter and click-through
+- [ ] 6.3 Upcoming pickups/returns + recent bookings
+- [ ] 6.4 Booking list with search and filters
+- [ ] 6.5 Booking detail groups A–E (customer, booking, payment, technical, activity log)
+- [ ] 6.6 Signed document viewing (audited)
+- [ ] 6.7 Actions: approve, reject (with availability recheck)
+- [ ] 6.8 Actions: confirm payment, reschedule (recheck), cancel
+- [ ] 6.9 Download invoice (PDF)
+- [ ] 6.10 Resend email, WhatsApp details link
+- [ ] 6.11 Customer list, search, profile, history, documents
+
+## PART 7 – Pricing, Add-ons & Terms
+- [ ] 7.1 Pricing settings page
+- [ ] 7.2 Add-on management (price, description, enable/disable)
+- [ ] 7.3 Terms editor (all policy sections)
+- [ ] 7.4 Auto-generated revised-terms draft + preview
+- [ ] 7.5 Publish creates immutable version; booking keeps accepted version
+- [ ] 7.6 Public terms page + modal read from current version
+
+## PART 8 – Website Content Management
+- [ ] 8.1 Reviews CRUD + summary settings + order + enable/disable
+- [ ] 8.2 Handover photos CRUD (permission checkbox) + section toggle
+- [ ] 8.3 Famous spots CRUD + section toggle
+- [ ] 8.4 Hero image, headings, paragraphs, How-it-works content
+- [ ] 8.5 CEO call number, WhatsApp number, CTA, footer content
+- [ ] 8.6 Cache revalidation after every content save
+
+## PART 9 – No-Service & Booking Stop
+- [ ] 9.1 Stop-all-bookings (dates, reason, public notice)
+- [ ] 9.2 Per-car service scheduling (start, completion, reason, message)
+- [ ] 9.3 End service early, change completion date, list cars in service
+- [ ] 9.4 Customer-facing "Available after N days"
+- [ ] 9.5 Cron to end expired service blocks
+- [ ] 9.6 Integrate with availability engine + tests
+
+## PART 10 – Email & Storage Management
+- [ ] 10.1 Notification email change with verification + test email
+- [ ] 10.2 Email templates (OTP, customer, admin, status updates, storage, security)
+- [ ] 10.3 R2 / D1 / Blob metrics collectors
+- [ ] 10.4 Storage page + dashboard widgets
+- [ ] 10.5 Cron: snapshots + warning email at threshold (default 75%)
+- [ ] 10.6 Cleanup options (10, 20, 20%, 30%) with eligibility rules
+- [ ] 10.7 Cleanup preview (customers, history, files, space, exclusions)
+- [ ] 10.8 Confirmed cleanup execution (R2 first, verify, then D1, audit log)
+
+## PART 11 – Online Payments
+> **Before starting Part 11:** The payment system integration is expected to change. Ask the owner to confirm what will change in the payment system before beginning task 11.1.
+
+- [ ] 11.1 Payment provider interface + Razorpay implementation
+- [ ] 11.2 Create order on booking
+- [ ] 11.3 Webhook with signature verification + idempotency
+- [ ] 11.4 Payment status sync + hold expiry cron
+- [ ] 11.5 Admin manual payment confirmation
+
+## PART 12 – Hardening & Launch
+- [ ] 12.1 Security headers, CSRF, rate limits review
+- [ ] 12.2 Admin `noindex`, privacy policy page (IP/GPS/Aadhaar disclosure)
+- [ ] 12.3 Accessibility pass
+- [ ] 12.4 Lighthouse mobile fixes (Perf ≥ 80, A11y ≥ 90)
+- [ ] 12.5 Playwright e2e: booking flow, admin login with 2FA
+- [ ] 12.6 Run full `docs/12-ACCEPTANCE-CHECKLIST.md`
+- [ ] 12.7 Vercel production config, env vars, cron, migrations
+- [ ] 12.8 Production setup of owner + developer authenticators; remove/rotate `SETUP_TOKEN`
+- [ ] 12.9 Resend domain verification; final email tests
+- [ ] 12.10 Launch 🎉
+
+---
+## Progress
+| Part | Name | Status |
+|---|---|---|
+| 0 | Project Setup | Complete |
+| 1 | Database, Auth & Admin Setup | In progress |
+| 2 | Admin Shell, Cars & Locations | Not started |
+| 3 | Public Homepage | Not started |
+| 4 | Availability & Pricing Engine | Not started |
+| 5 | Customer Booking Flow | Not started |
+| 6 | Admin: Dashboard, Bookings, Customers | Not started |
+| 7 | Pricing, Add-ons & Terms | Not started |
+| 8 | Website Content Management | Not started |
+| 9 | No-Service & Booking Stop | Not started |
+| 10 | Email & Storage Management | Not started |
+| 11 | Online Payments | Not started |
+| 12 | Hardening & Launch | Not started |
+
+
+## Prompt for each later Part (replace N)
+
+```
+Start PART N of TASKS.md. First read the docs listed for this Part in docs/11-IMPLEMENTATION-PLAN.md. Work task by task in order, running lint/typecheck/test after each, ticking [x] in TASKS.md as you finish each task. At the end update the Progress table, summarise changes, list anything I must test manually, and stop.
+```
