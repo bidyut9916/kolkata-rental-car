@@ -10,7 +10,8 @@
     "test": "vitest run",
     "start": "next start",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/lib/db/migrate.ts"
+    "db:migrate": "tsx src/lib/db/migrate.ts",
+    "db:migrate:local": "wrangler d1 migrations apply kolkata-rental-car-dev --local"
   },
   "dependencies": {
     "better-auth": "^1.7.30",
@@ -41,7 +42,8 @@
     "tailwindcss": "^4.1.17",
     "tsx": "^4.20.6",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wrangler": "^4.171.1"
   },
   "packageManager": "pnpm@12.26.0"
 }

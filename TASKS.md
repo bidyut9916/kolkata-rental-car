@@ -22,8 +22,8 @@
 
 ## PART 1 – Database, Auth & Admin Setup
 - [x] 1.1 Write Drizzle schema for all tables in `docs/08-DATABASE-SCHEMA.md` (done 2026-12-09)
-- [ ] 1.2 Generate and run first migration on local/dev D1
-- [ ] 1.3 Configure Better Auth (email + password, Drizzle adapter)
+- [x] 1.2 Generate and run first migration on local/dev D1 (done 2026-12-09)
+- [x] 1.3 Configure Better Auth (email + password, Drizzle adapter) (done 2026-12-09)
 - [ ] 1.4 Enable `twoFactor` plugin (TOTP + backup codes); add `role` field (owner/developer)
 - [ ] 1.5 Build `/admin/setup` (SETUP_TOKEN + zero-admin guard, create account)
 - [ ] 1.6 Setup step: show QR code + manual secret once, verify first 6-digit code

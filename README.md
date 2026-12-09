@@ -23,5 +23,8 @@ Cloudflare D1 credentials are required for database operations. D1 access is thr
 - `pnpm test` — Vitest suite
 - `pnpm db:generate` — generate Drizzle SQL migrations from `src/lib/db/schema.ts`
 - `pnpm db:migrate` — apply generated migrations to the configured D1 database
+- `pnpm db:migrate:local` — apply migrations to the local Wrangler D1 emulator (no Cloudflare account required)
+
+The local D1 emulator persists under `.wrangler/` and uses the placeholder database ID in `wrangler.toml`; that ID is not a Cloudflare database. The `db:migrate` command uses the Cloudflare REST API, so configure a non-production D1 target in `.env.local` before using it.
 
 See `docs/` for the product, architecture, security, schema, and implementation requirements. Use separate D1/R2 resources for local, preview, and production environments.
