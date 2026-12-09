@@ -24,11 +24,11 @@
 - [x] 1.1 Write Drizzle schema for all tables in `docs/08-DATABASE-SCHEMA.md` (done 2026-12-09)
 - [x] 1.2 Generate and run first migration on local/dev D1 (done 2026-12-09)
 - [x] 1.3 Configure Better Auth (email + password, Drizzle adapter) (done 2026-12-09)
-- [ ] 1.4 Enable `twoFactor` plugin (TOTP + backup codes); add `role` field (owner/developer)
-- [ ] 1.5 Build `/admin/setup` (SETUP_TOKEN + zero-admin guard, create account)
-- [ ] 1.6 Setup step: show QR code + manual secret once, verify first 6-digit code
-- [ ] 1.7 Setup step: show backup codes once, require confirmation
-- [ ] 1.8 Setup for second account (developer/owner) with separate secret
+- [x] 1.4 Enable `twoFactor` plugin (TOTP + backup codes); add `role` field (owner/developer) (done 2026-12-09)
+- [x] 1.5 Build `/admin/setup` (SETUP_TOKEN + zero-admin guard, create account) (done 2026-12-09)
+- [x] 1.6 Setup step: show QR code + manual secret once, verify first 6-digit code (done 2026-12-09)
+- [x] 1.7 Setup step: show backup codes once, require confirmation (done 2026-12-09)
+- [x] 1.8 Setup for second account (developer/owner) with separate secret (done 2026-12-09)
 - [ ] 1.9 Build `/admin/login` (password then TOTP challenge)
 - [ ] 1.10 Admin guard: middleware + server-side check on every admin page and API
 - [ ] 1.11 Rate limiting + lockout for login/TOTP

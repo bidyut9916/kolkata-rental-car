@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -20,7 +20,11 @@ export const user = sqliteTable("user", {
     false,
   ),
   role: text("role").notNull(),
-});
+}, (table) => [
+  // Bootstrap and the setup-token fallback each allow only one account per admin role.
+  uniqueIndex("user_single_owner_idx").on(table.role).where(sql`${table.role} = 'owner'`),
+  uniqueIndex("user_single_developer_idx").on(table.role).where(sql`${table.role} = 'developer'`),
+]);
 
 export const session = sqliteTable(
   "session",
@@ -39,7 +43,7 @@ export const session = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-  },
+},
   (table) => [index("session_userId_idx").on(table.userId)],
 );
 

@@ -8,6 +8,20 @@
       "when": 1796834246362,
       "tag": "0000_real_aqueduct",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796837144771,
+      "tag": "0001_square_darkstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796839953519,
+      "tag": "0002_wandering_zaran",
+      "breakpoints": true
     }
   ]
 }

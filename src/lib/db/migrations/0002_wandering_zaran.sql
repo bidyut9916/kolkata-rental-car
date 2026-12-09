@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `user_single_developer_idx` ON `user` (`role`) WHERE "user"."role" = 'developer';
