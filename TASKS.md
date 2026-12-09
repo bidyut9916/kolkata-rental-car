@@ -29,7 +29,7 @@
 - [x] 1.6 Setup step: show QR code + manual secret once, verify first 6-digit code (done 2026-12-09)
 - [x] 1.7 Setup step: show backup codes once, require confirmation (done 2026-12-09)
 - [x] 1.8 Setup for second account (developer/owner) with separate secret (done 2026-12-09)
-- [ ] 1.9 Build `/admin/login` (password then TOTP challenge)
+- [x] 1.9 Build `/admin/login` (password then TOTP challenge) (done 2026-12-09)
 - [ ] 1.10 Admin guard: middleware + server-side check on every admin page and API
 - [ ] 1.11 Rate limiting + lockout for login/TOTP
 - [ ] 1.12 Admin audit log helper
