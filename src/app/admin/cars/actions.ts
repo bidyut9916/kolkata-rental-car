@@ -1,17 +1,45 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { requireAdminPageSession } from "@/lib/auth/admin-guard";
 import { recordAdminAuditEvent } from "@/lib/auth/audit-log";
 import { createCarSchema } from "@/lib/cars/car-validation";
 import { db } from "@/lib/db/client";
-import { carImages, cars } from "@/lib/db/app-schema";
+import { bookings, carImages, cars } from "@/lib/db/app-schema";
 
 export type CarFormState = { error?: string };
 export const initialCarFormState: CarFormState = {};
+
+export async function removeCar(formData: FormData): Promise<void> {
+  const requestHeaders = await headers();
+  await requireAdminPageSession(requestHeaders);
+  const parsedId = z.string().uuid().safeParse(formData.get("carId"));
+  if (!parsedId.success) throw new Error("This car could not be found.");
+  const id = parsedId.data;
+  const [car] = await db.select({ id: cars.id }).from(cars).where(eq(cars.id, id)).limit(1);
+  if (!car) throw new Error("This car could not be found.");
+  const [bookingCount] = await db.select({ total: count() }).from(bookings).where(eq(bookings.carId, id));
+
+  if ((bookingCount?.total ?? 0) > 0) {
+    await db.update(cars).set({ isArchived: true, isActive: false }).where(eq(cars.id, id));
+    await recordAdminAuditEvent(requestHeaders, { action: "car.archived", targetType: "car", targetId: id });
+  } else {
+    let archived = false;
+    try {
+      await db.delete(cars).where(eq(cars.id, id));
+    } catch {
+      // A booking may have been created after the count. Preserve the car and disable it.
+      await db.update(cars).set({ isArchived: true, isActive: false }).where(eq(cars.id, id));
+      archived = true;
+    }
+    await recordAdminAuditEvent(requestHeaders, { action: archived ? "car.archived" : "car.deleted", targetType: "car", targetId: id });
+  }
+  redirect("/admin/cars");
+}
 
 export async function createCar(_previousState: CarFormState, formData: FormData): Promise<CarFormState> {
   const requestHeaders = await headers();

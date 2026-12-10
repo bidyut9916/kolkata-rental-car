@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const carImageUrlSchema = z.string().url().refine((value) => {
+export const carImageUrlSchema = z.string().refine((value) => {
+  if (process.env.NODE_ENV !== "production" && /^\/seed-assets\/cars\/[a-z0-9-]+\.svg$/.test(value)) return true;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com") &&

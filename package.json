@@ -5,13 +5,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "lint": "eslint src eslint.config.mjs next.config.ts playwright.config.ts vitest.config.ts drizzle.config.ts",
+    "lint": "eslint src scripts eslint.config.mjs next.config.ts playwright.config.ts vitest.config.ts drizzle.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "start": "next start",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/lib/db/migrate.ts",
     "db:migrate:local": "wrangler d1 migrations apply kolkata-rental-car-dev --local",
+    "db:seed:dev": "tsx scripts/seed-dev.ts --dev",
     "admin:reset-2fa": "tsx scripts/admin-reset-2fa.ts"
   },
   "dependencies": {

@@ -42,10 +42,10 @@
 - [x] 2.3 Car list page (search, status filter) (done 2026-12-10)
 - [x] 2.4 Add car form (all fields, main + additional images) (done 2026-12-10)
 - [x] 2.5 Edit car, change price/images, active/inactive toggle (done 2026-12-10)
-- [ ] 2.6 Archive/delete rule (archive if bookings exist)
-- [ ] 2.7 Pickup location list + add/edit form (charge, free toggle, image, coordinates, maps link)
-- [ ] 2.8 Location active/inactive + safe removal
-- [ ] 2.9 Seed script with sample cars and Kolkata locations (dev only)
+- [x] 2.6 Archive/delete rule (archive if bookings exist) (done 2026-12-11)
+- [x] 2.7 Pickup location list + add/edit form (charge, free toggle, image, coordinates, maps link) (done 2026-12-11)
+- [x] 2.8 Location active/inactive + safe removal (done 2026-12-11)
+- [x] 2.9 Seed script with sample cars and Kolkata locations (dev only) (done 2026-12-11)
 
 ## PART 3 – Public Homepage
 - [ ] 3.1 Header + mobile menu
@@ -164,7 +164,7 @@
 |---|---|---|
 | 0 | Project Setup | Complete |
 | 1 | Database, Auth & Admin Setup | Complete |
-| 2 | Admin Shell, Cars & Locations | In progress |
+| 2 | Admin Shell, Cars & Locations | Complete |
 | 3 | Public Homepage | Not started |
 | 4 | Availability & Pricing Engine | Not started |
 | 5 | Customer Booking Flow | Not started |
@@ -180,5 +180,5 @@
 ## Prompt for each later Part (replace N)
 
 ```
-
+Start PART N of TASKS.md. First read the docs listed for this Part in docs/11-IMPLEMENTATION-PLAN.md. Work task by task in order, running lint/typecheck/test after each, ticking [x] in TASKS.md as you finish each task. At the end update the Progress table, summarise changes, list anything I must test manually, and stop.
 ```

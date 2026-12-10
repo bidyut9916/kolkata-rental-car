@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="title">
+  <title id="title">Illustration of a family sedan</title>
+  <rect width="640" height="400" rx="24" fill="#F7F7F5"/>
+  <circle cx="320" cy="300" r="108" fill="#FFFFFF"/>
+  <path d="M106 253h65l49-73c13-19 33-30 56-30h131c22 0 42 11 55 29l50 69 40 10c23 6 39 26 39 50v34H91v-48c0-23 4-41 15-41Z" fill="#121212"/>
+  <path d="m240 174-42 64h117v-65h-39c-15 0-27 0-36 1Zm96-1v65h147l-44-59c-8-10-20-16-33-16Z" fill="#C7C6C6"/>
+  <path d="M100 271h35v27h-35zm491 4 20 6v21h-20z" fill="#B3122E"/>
+  <circle cx="205" cy="327" r="45" fill="#121212"/><circle cx="205" cy="327" r="20" fill="#C7C6C6"/>
+  <circle cx="474" cy="327" r="45" fill="#121212"/><circle cx="474" cy="327" r="20" fill="#C7C6C6"/>
+</svg>

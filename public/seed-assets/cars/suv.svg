@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="title">
+  <title id="title">Illustration of a compact SUV</title>
+  <rect width="640" height="400" rx="24" fill="#F7F7F5"/>
+  <circle cx="320" cy="300" r="108" fill="#FFFFFF"/>
+  <path d="M125 225h38l31-57c10-18 28-29 49-29h166c21 0 39 11 50 29l37 59 35 11c22 7 37 27 37 50v55H91v-69c0-27 12-49 34-49Z" fill="#121212"/>
+  <path d="m220 169-29 56h119v-65h-57c-14 0-26 3-33 9Zm111-9v65h145l-31-49c-7-10-19-16-32-16Z" fill="#C7C6C6"/>
+  <path d="M100 258h36v32h-36zm489 2 20 7v23h-20z" fill="#B3122E"/>
+  <circle cx="203" cy="329" r="46" fill="#121212"/><circle cx="203" cy="329" r="21" fill="#C7C6C6"/>
+  <circle cx="477" cy="329" r="46" fill="#121212"/><circle cx="477" cy="329" r="21" fill="#C7C6C6"/>
+</svg>
