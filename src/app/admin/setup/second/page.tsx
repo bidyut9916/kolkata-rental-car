@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getVerifiedAdminSession } from "@/lib/auth/admin-guard";
 import { db } from "@/lib/db/client";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function SecondAdminSetupPage() {
   if (!env.SETUP_TOKEN) notFound();
+  await connection();
 
   const admins = await db.select().from(user).limit(3);
   if (admins.length < 1 || admins.length > 2) notFound();

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { env } from "@/lib/env";
@@ -12,10 +14,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminSetupPage() {
+export default function AdminSetupPage() {
   const setupToken = env.SETUP_TOKEN;
   if (!setupToken) notFound();
 
+  return <Suspense fallback={<main className="min-h-screen bg-bg" aria-busy="true" aria-label="Loading setup" />}><InitialAdminSetup /></Suspense>;
+}
+
+async function InitialAdminSetup() {
+  const setupToken = env.SETUP_TOKEN;
+  if (!setupToken) notFound();
+  await connection();
   const context = await auth.$context;
   const adminCount = await context.internalAdapter.countTotalUsers();
   if (!isInitialSetupAllowed(adminCount, Boolean(setupToken))) notFound();

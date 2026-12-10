@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { getVerifiedAdminSession } from "@/lib/auth/admin-guard";
 import { db } from "@/lib/db/client";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SetupCompletePage() {
+  await connection();
   const context = await auth.$context;
   if ((await context.internalAdapter.countTotalUsers()) !== 1) notFound();
   const [owner] = await db.select().from(user).limit(1);

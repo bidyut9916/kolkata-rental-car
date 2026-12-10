@@ -180,5 +180,5 @@
 ## Prompt for each later Part (replace N)
 
 ```
-Start PART N of TASKS.md. First read the docs listed for this Part in docs/11-IMPLEMENTATION-PLAN.md. Work task by task in order, running lint/typecheck/test after each, ticking [x] in TASKS.md as you finish each task. At the end update the Progress table, summarise changes, list anything I must test manually, and stop.
+
 ```
