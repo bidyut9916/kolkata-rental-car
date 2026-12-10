@@ -3,8 +3,6 @@ import { NextResponse } from "next/server";
 import { requireAdminApiSession } from "@/lib/auth/admin-guard";
 import { MAX_PUBLIC_MEDIA_BYTES, blobTokenPayloadSchema, publicMediaTypeSchema } from "@/lib/uploads/blob-policy";
 
-export const runtime = "nodejs";
-
 export async function POST(request: Request) {
   const admin = await requireAdminApiSession(request);
   if (admin instanceof Response) return admin;
