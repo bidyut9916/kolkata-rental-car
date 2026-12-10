@@ -133,7 +133,10 @@ export async function verifyFirstTotp(
   if (!parsed.success) return { error: "Enter the 6-digit code from your authenticator app." };
 
   const requestHeaders = await headers();
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableCookieCache: true, disableRefresh: true },
+  });
   if (
     !session ||
     !["owner", "developer"].includes(session.user.role ?? "") ||

@@ -2,7 +2,7 @@
 
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/lib/auth/server";
@@ -27,11 +27,14 @@ function authUrl(path: string): string {
 }
 
 async function authPost(path: string, body: Record<string, string>, cookieHeader?: string): Promise<Response> {
+  const incomingHeaders = await headers();
+  const forwardedIp = incomingHeaders.get("x-forwarded-for");
   return auth.handler(new Request(authUrl(path), {
     method: "POST",
     headers: {
       "content-type": "application/json",
       origin: env.BETTER_AUTH_URL,
+      ...(forwardedIp ? { "x-forwarded-for": forwardedIp } : {}),
       ...(cookieHeader ? { cookie: cookieHeader } : {}),
     },
     body: JSON.stringify(body),

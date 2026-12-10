@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth/server";
+import { getVerifiedAdminSession } from "@/lib/auth/admin-guard";
 import { db } from "@/lib/db/client";
 import { user, twoFactor, verification } from "@/lib/db/schema";
 import { TotpSetup } from "./totp-setup";
@@ -22,7 +23,7 @@ export default async function SetupCompletePage() {
 
   if (owner.twoFactorEnabled) {
     const requestHeaders = await headers();
-    const session = await auth.api.getSession({ headers: requestHeaders });
+    const session = await getVerifiedAdminSession(requestHeaders);
     if (!session || session.user.id !== owner.id || session.user.role !== "owner" || !session.user.twoFactorEnabled) notFound();
 
     const [factor] = await db

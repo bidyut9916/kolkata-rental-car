@@ -6,8 +6,9 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/lib/auth/server";
+import { getVerifiedAdminSession } from "@/lib/auth/admin-guard";
 import { db } from "@/lib/db/client";
-import { twoFactor, user, verification } from "@/lib/db/schema";
+import { twoFactor, verification } from "@/lib/db/schema";
 import { recoveryMarkerId } from "./recovery-security";
 
 export type RecoveryCodesState = {
@@ -21,19 +22,16 @@ const markerExpiry = new Date("2099-12-31T23:59:59.999Z");
 
 async function getVerifiedAdmin() {
   const requestHeaders = await headers();
-  const session = await auth.api.getSession({ headers: requestHeaders });
-  if (!session || !["owner", "developer"].includes(session.user.role ?? "") || !session.user.twoFactorEnabled) notFound();
-
-  const [admin] = await db.select().from(user).where(eq(user.id, session.user.id)).limit(1);
-  if (!admin || !["owner", "developer"].includes(admin.role) || !admin.twoFactorEnabled) notFound();
+  const session = await getVerifiedAdminSession(requestHeaders);
+  if (!session) notFound();
   const [factor] = await db
     .select({ backupCodes: twoFactor.backupCodes, verified: twoFactor.verified })
     .from(twoFactor)
-    .where(eq(twoFactor.userId, admin.id))
+    .where(eq(twoFactor.userId, session.user.id))
     .limit(1);
   if (!factor || factor.verified !== true) notFound();
 
-  return { admin, factor };
+  return { admin: session.user, factor };
 }
 
 async function hasMarker(id: string): Promise<boolean> {

@@ -30,16 +30,16 @@
 - [x] 1.7 Setup step: show backup codes once, require confirmation (done 2026-12-09)
 - [x] 1.8 Setup for second account (developer/owner) with separate secret (done 2026-12-09)
 - [x] 1.9 Build `/admin/login` (password then TOTP challenge) (done 2026-12-09)
-- [ ] 1.10 Admin guard: middleware + server-side check on every admin page and API
-- [ ] 1.11 Rate limiting + lockout for login/TOTP
-- [ ] 1.12 Admin audit log helper
-- [ ] 1.13 Script `pnpm admin:reset-2fa <email>`
-- [ ] 1.14 Tests: setup disabled after admin exists; admin routes denied without 2FA
+- [x] 1.10 Admin guard: middleware + server-side check on every admin page and API (done 2026-12-10)
+- [x] 1.11 Rate limiting + lockout for login/TOTP (done 2026-12-10)
+- [x] 1.12 Admin audit log helper (done 2026-12-10)
+- [x] 1.13 Script `pnpm admin:reset-2fa <email>` (done 2026-12-10)
+- [x] 1.14 Tests: setup disabled after admin exists; admin routes denied without 2FA (done 2026-12-10)
 
 ## PART 2 – Admin Shell, Cars & Locations
-- [ ] 2.1 Admin layout: responsive sidebar with the 11 sections, mobile drawer, logout
-- [ ] 2.2 Vercel Blob upload helper (admin-only, compress, validate type/size)
-- [ ] 2.3 Car list page (search, status filter)
+- [x] 2.1 Admin layout: responsive sidebar with the 11 sections, mobile drawer, logout (done 2026-12-10)
+- [x] 2.2 Vercel Blob upload helper (admin-only, compress, validate type/size) (done 2026-12-10)
+- [x] 2.3 Car list page (search, status filter) (done 2026-12-10)
 - [ ] 2.4 Add car form (all fields, main + additional images)
 - [ ] 2.5 Edit car, change price/images, active/inactive toggle
 - [ ] 2.6 Archive/delete rule (archive if bookings exist)
@@ -163,8 +163,8 @@
 | Part | Name | Status |
 |---|---|---|
 | 0 | Project Setup | Complete |
-| 1 | Database, Auth & Admin Setup | In progress |
-| 2 | Admin Shell, Cars & Locations | Not started |
+| 1 | Database, Auth & Admin Setup | Complete |
+| 2 | Admin Shell, Cars & Locations | In progress |
 | 3 | Public Homepage | Not started |
 | 4 | Availability & Pricing Engine | Not started |
 | 5 | Customer Booking Flow | Not started |

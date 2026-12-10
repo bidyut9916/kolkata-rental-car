@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
+import { getVerifiedAdminSession } from "@/lib/auth/admin-guard";
 import { AdminLoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -10,10 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLoginPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session && ["owner", "developer"].includes(session.user.role ?? "") && session.user.twoFactorEnabled) {
-    redirect("/admin");
-  }
+  if (await getVerifiedAdminSession(await headers())) redirect("/admin");
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md items-center px-4 py-10">

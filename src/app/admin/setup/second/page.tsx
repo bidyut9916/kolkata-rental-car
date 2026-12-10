@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth/server";
+import { getVerifiedAdminSession } from "@/lib/auth/admin-guard";
 import { db } from "@/lib/db/client";
 import { twoFactor, user, verification } from "@/lib/db/schema";
 import { env } from "@/lib/env";
@@ -34,7 +34,7 @@ export default async function SecondAdminSetupPage() {
 
   if (developer?.twoFactorEnabled) {
     const requestHeaders = await headers();
-    const session = await auth.api.getSession({ headers: requestHeaders });
+    const session = await getVerifiedAdminSession(requestHeaders);
     if (!session || session.user.id !== developer.id || session.user.role !== "developer" || !session.user.twoFactorEnabled) notFound();
 
     const [factor] = await db

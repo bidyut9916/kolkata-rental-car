@@ -11,9 +11,11 @@
     "start": "next start",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/lib/db/migrate.ts",
-    "db:migrate:local": "wrangler d1 migrations apply kolkata-rental-car-dev --local"
+    "db:migrate:local": "wrangler d1 migrations apply kolkata-rental-car-dev --local",
+    "admin:reset-2fa": "tsx scripts/admin-reset-2fa.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

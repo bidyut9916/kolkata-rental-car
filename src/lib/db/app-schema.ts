@@ -514,3 +514,9 @@ export const adminAuditLog = sqliteTable(
     index("admin_audit_log_target_idx").on(table.targetType, table.targetId),
   ],
 );
+
+export const authRateLimits = sqliteTable("auth_rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  lastRequest: integer("last_request").notNull(),
+});

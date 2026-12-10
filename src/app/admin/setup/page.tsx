@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { env } from "@/lib/env";
 import { equalSecret, setupCookieName, setupCookieValue } from "./setup-security";
+import { isInitialSetupAllowed } from "./setup-eligibility";
 import { SetupForm } from "./setup-form";
 
 export const metadata: Metadata = {
@@ -12,15 +13,17 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSetupPage() {
-  if (!env.SETUP_TOKEN) notFound();
+  const setupToken = env.SETUP_TOKEN;
+  if (!setupToken) notFound();
 
   const context = await auth.$context;
-  if ((await context.internalAdapter.countTotalUsers()) !== 0) notFound();
+  const adminCount = await context.internalAdapter.countTotalUsers();
+  if (!isInitialSetupAllowed(adminCount, Boolean(setupToken))) notFound();
 
   const cookieStore = await cookies();
   const suppliedCookie = cookieStore.get(setupCookieName)?.value;
   const authorized = Boolean(
-    suppliedCookie && equalSecret(suppliedCookie, setupCookieValue(env.SETUP_TOKEN)),
+    suppliedCookie && equalSecret(suppliedCookie, setupCookieValue(setupToken)),
   );
 
   return (
