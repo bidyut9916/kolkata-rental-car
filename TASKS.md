@@ -40,8 +40,8 @@
 - [x] 2.1 Admin layout: responsive sidebar with the 11 sections, mobile drawer, logout (done 2026-12-10)
 - [x] 2.2 Vercel Blob upload helper (admin-only, compress, validate type/size) (done 2026-12-10)
 - [x] 2.3 Car list page (search, status filter) (done 2026-12-10)
-- [ ] 2.4 Add car form (all fields, main + additional images)
-- [ ] 2.5 Edit car, change price/images, active/inactive toggle
+- [x] 2.4 Add car form (all fields, main + additional images) (done 2026-12-10)
+- [x] 2.5 Edit car, change price/images, active/inactive toggle (done 2026-12-10)
 - [ ] 2.6 Archive/delete rule (archive if bookings exist)
 - [ ] 2.7 Pickup location list + add/edit form (charge, free toggle, image, coordinates, maps link)
 - [ ] 2.8 Location active/inactive + safe removal
