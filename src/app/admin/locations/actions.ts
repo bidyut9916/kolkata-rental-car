@@ -11,6 +11,7 @@ import { db } from "@/lib/db/client";
 import { bookings, locations } from "@/lib/db/app-schema";
 import { locationSchema } from "@/lib/locations/location-validation";
 import { revalidatePublicHomepage } from "@/lib/public/revalidation";
+import { createTermsRevisionDraft } from "@/lib/terms/revision-drafts";
 
 export type LocationFormState = { error?: string };
 export const initialLocationFormState: LocationFormState = {};
@@ -89,6 +90,7 @@ export async function createLocation(_previous: LocationFormState, formData: For
       mapsUrl: input.mapsUrl, charge: input.isFree ? 0 : input.charge, isFree: input.isFree,
       imageUrl: input.imageUrl, isActive: true, sortOrder: 0,
     });
+    await createTermsRevisionDraft(requestHeaders, [{ section: "general_terms", label: `${input.name} pickup charge (INR)`, previousValue: "New location", newValue: String(input.isFree ? 0 : input.charge) }]);
     await recordAdminAuditEvent(requestHeaders, { action: "location.created", targetType: "location", targetId: id });
   } catch {
     return { error: "The pickup location could not be saved. Please try again." };
@@ -103,7 +105,7 @@ export async function updateLocation(_previous: LocationFormState, formData: For
   const parsedId = z.string().uuid().safeParse(formData.get("locationId"));
   if (!parsedId.success) return { error: "This pickup location could not be found." };
   const id = parsedId.data;
-  const [existing] = await db.select({ id: locations.id }).from(locations).where(eq(locations.id, id)).limit(1);
+  const [existing] = await db.select({ id: locations.id, name: locations.name, charge: locations.charge, isFree: locations.isFree }).from(locations).where(eq(locations.id, id)).limit(1);
   if (!existing) return { error: "This pickup location could not be found." };
   const parsed = parseLocation(formData);
   if (!parsed.success) return { error: "Check the location details and image upload, then try again." };
@@ -113,6 +115,11 @@ export async function updateLocation(_previous: LocationFormState, formData: For
       name: input.name, address: input.address, lat: input.lat, lng: input.lng,
       mapsUrl: input.mapsUrl, charge: input.isFree ? 0 : input.charge, isFree: input.isFree, imageUrl: input.imageUrl,
     }).where(eq(locations.id, id));
+    const previousCharge = existing.isFree ? 0 : existing.charge;
+    const updatedCharge = input.isFree ? 0 : input.charge;
+    if (previousCharge !== updatedCharge) {
+      await createTermsRevisionDraft(requestHeaders, [{ section: "general_terms", label: `${input.name} pickup charge (INR)`, previousValue: String(previousCharge), newValue: String(updatedCharge) }]);
+    }
     await recordAdminAuditEvent(requestHeaders, { action: "location.updated", targetType: "location", targetId: id });
   } catch {
     return { error: "The pickup location could not be updated. Please try again." };

@@ -104,15 +104,15 @@
 - [x] 6.11 Customer list, search, profile, history, documents (done 2026-12-12)
 
 ## PART 7 – Pricing, Add-ons & Terms
-- [ ] 7.1 Pricing settings page
-- [ ] 7.2 Add-on management (price, description, enable/disable)
-- [ ] 7.3 Terms editor (all policy sections)
-- [ ] 7.4 Auto-generated revised-terms draft + preview
-- [ ] 7.5 Publish creates immutable version; booking keeps accepted version
-- [ ] 7.6 Public terms page + modal read from current version
+- [x] 7.1 Pricing settings page (done 2026-12-12)
+- [x] 7.2 Add-on management (price, description, enable/disable) (done 2026-12-12)
+- [x] 7.3 Terms editor (all policy sections) (done 2026-12-12)
+- [x] 7.4 Auto-generated revised-terms draft + preview (done 2026-12-12)
+- [x] 7.5 Publish creates immutable version; booking keeps accepted version (done 2026-12-12)
+- [x] 7.6 Public terms page + modal read from current version (done 2026-12-12)
 
 ## PART 8 – Website Content Management
-- [ ] 8.1 Reviews CRUD + summary settings + order + enable/disable
+- [x] 8.1 Reviews CRUD + summary settings + order + enable/disable (done 2026-12-12)
 - [ ] 8.2 Handover photos CRUD (permission checkbox) + section toggle
 - [ ] 8.3 Famous spots CRUD + section toggle
 - [ ] 8.4 Hero image, headings, paragraphs, How-it-works content
@@ -168,8 +168,8 @@
 | 3 | Public Homepage | Complete |
 | 4 | Availability & Pricing Engine | Complete |
 | 5 | Customer Booking Flow | Complete |
-| 6 | Admin: Dashboard, Bookings, Customers | Not started |
-| 7 | Pricing, Add-ons & Terms | Not started |
+| 6 | Admin: Dashboard, Bookings, Customers | Complete |
+| 7 | Pricing, Add-ons & Terms | Complete |
 | 8 | Website Content Management | Not started |
 | 9 | No-Service & Booking Stop | Not started |
 | 10 | Email & Storage Management | Not started |

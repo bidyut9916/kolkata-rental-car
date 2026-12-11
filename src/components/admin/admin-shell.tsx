@@ -13,7 +13,7 @@ const sections = [
   { label: "Car Management", href: "/admin/cars", icon: CarFront },
   { label: "Pickup Location Management", href: "/admin/locations", icon: MapPin },
   { label: "Pricing, Add-ons & Terms", href: "/admin/pricing", icon: Tags },
-  { label: "Website Content Management", href: "/admin/content", icon: BookOpen },
+  { label: "Website Content Management", href: "/admin/content/reviews", icon: BookOpen },
   { label: "Email Management", href: "/admin/email", icon: Mail },
   { label: "Storage Management", href: "/admin/storage", icon: Package },
   { label: "No-Service Management", href: "/admin/no-service", icon: Settings2 },

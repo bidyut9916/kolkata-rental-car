@@ -11,6 +11,7 @@ import { createCarSchema } from "@/lib/cars/car-validation";
 import { db } from "@/lib/db/client";
 import { bookings, carImages, cars } from "@/lib/db/app-schema";
 import { revalidatePublicHomepage } from "@/lib/public/revalidation";
+import { createTermsRevisionDraft } from "@/lib/terms/revision-drafts";
 
 export type CarFormState = { error?: string };
 export const initialCarFormState: CarFormState = {};
@@ -77,6 +78,7 @@ export async function createCar(_previousState: CarFormState, formData: FormData
     if (input.additionalImageUrls.length) {
       await db.insert(carImages).values(input.additionalImageUrls.map((url, index) => ({ id: randomUUID(), carId: id, url, sortOrder: index })));
     }
+    await createTermsRevisionDraft(requestHeaders, [{ section: "general_terms", label: `${input.name} daily rate (INR per day)`, previousValue: "New car", newValue: String(input.dailyRate) }]);
     await recordAdminAuditEvent(requestHeaders, { action: "car.created", targetType: "car", targetId: id });
   } catch {
     return { error: "The car could not be saved. Please try again." };
@@ -90,7 +92,7 @@ export async function updateCar(_previousState: CarFormState, formData: FormData
   await requireAdminPageSession(requestHeaders);
   const idValue = formData.get("carId");
   if (typeof idValue !== "string" || !/^[0-9a-f-]{36}$/i.test(idValue)) return { error: "This car could not be found." };
-  const [existingCar] = await db.select({ id: cars.id, isArchived: cars.isArchived, isActive: cars.isActive }).from(cars).where(eq(cars.id, idValue)).limit(1);
+  const [existingCar] = await db.select({ id: cars.id, name: cars.name, dailyRate: cars.dailyRate, isArchived: cars.isArchived, isActive: cars.isActive }).from(cars).where(eq(cars.id, idValue)).limit(1);
   if (!existingCar) return { error: "This car could not be found." };
 
   const mileage = String(formData.get("mileageKmpl") ?? "").trim();
@@ -129,6 +131,9 @@ export async function updateCar(_previousState: CarFormState, formData: FormData
     }
     if (removedUrls.length) {
       await db.delete(carImages).where(and(eq(carImages.carId, idValue), inArray(carImages.url, removedUrls)));
+    }
+    if (existingCar.dailyRate !== input.dailyRate) {
+      await createTermsRevisionDraft(requestHeaders, [{ section: "general_terms", label: `${input.name} daily rate (INR per day)`, previousValue: String(existingCar.dailyRate), newValue: String(input.dailyRate) }]);
     }
     await recordAdminAuditEvent(requestHeaders, { action: "car.updated", targetType: "car", targetId: idValue });
   } catch {
