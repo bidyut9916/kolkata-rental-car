@@ -45,6 +45,10 @@ function settingText(settings: { key: string; valueJson: unknown }[], key: strin
   return typeof setting === "string" ? setting.trim() : "";
 }
 
+function safeInternalHref(value: string) {
+  return /^\/(?!\/)[A-Za-z0-9/_#?=&%-]*$/.test(value) ? value : "/book";
+}
+
 function phoneLinks(value: string) {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, "");
@@ -62,7 +66,7 @@ export default function Home() {
 
 async function HomepageContent() {
   const content = await getHomepageContent();
-  const { activeLocations, activeCars, reviewEntries, reviewSettings, handovers, famousSpots, contactSettings } = content;
+  const { activeLocations, activeCars, reviewEntries, reviewSettings, handovers, handoverSectionEnabled, famousSpots, famousSpotsEnabled, heroContent, howItWorks, contactSettings } = content;
   await connection();
   const tomorrowWindow = kolkataDateWindow(kolkataTomorrow());
   const computedRating = reviewEntries.length ? reviewEntries.reduce((sum, review) => sum + review.rating, 0) / reviewEntries.length : 0;
@@ -73,7 +77,13 @@ async function HomepageContent() {
   const readAllHref = safeMapsHref(reviewSettings?.readAllUrl ?? null);
   const callNumber = phoneLinks(settingText(contactSettings, "ceo_call_number"));
   const whatsappNumber = phoneLinks(settingText(contactSettings, "ceo_whatsapp_number"));
+  const finalCtaHeading = settingText(contactSettings, "final_cta_heading") || "Ready to explore Kolkata on your own time?";
   const finalCtaParagraph = settingText(contactSettings, "final_cta_paragraph") || "Choose a car, pick your dates, and explore Kolkata at your own pace.";
+  const callCtaLabel = settingText(contactSettings, "call_cta_label") || "Call CEO";
+  const whatsappCtaLabel = settingText(contactSettings, "whatsapp_cta_label") || "WhatsApp CEO";
+  const bookCtaLabel = settingText(contactSettings, "book_cta_label") || "Book a car";
+  const bookCtaHref = safeInternalHref(settingText(contactSettings, "book_cta_href") || "/book");
+  const footerDescription = settingText(contactSettings, "footer_description") || "Self-drive cars for exploring Kolkata on your own time.";
   const socialLinks = [
     { label: "Instagram", href: safeMapsHref(settingText(contactSettings, "instagram_url")) },
     { label: "Facebook", href: safeMapsHref(settingText(contactSettings, "facebook_url")) },
@@ -96,17 +106,20 @@ async function HomepageContent() {
       <SiteHeader />
 
       <section className="relative" aria-label="Kolkata car rental booking">
-        <h1 className="sr-only">Rent a car in Kolkata</h1>
         <Image
-          src="/images/Kolkata_-City-of-Joy-Collage.webp"
-          alt="Kolkata collage featuring the city's landmarks, food, culture and yellow taxi"
+          src={heroContent.imageUrl}
+          alt={heroContent.heading}
           width={1672}
           height={940}
           priority
           sizes="100vw"
           className="block h-auto w-full"
         />
-        <div className="mx-auto w-full max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:absolute lg:inset-y-0 lg:left-1/2 lg:flex lg:-translate-x-1/2 lg:items-end lg:justify-end lg:px-8 lg:py-5">
+        <div className="mx-auto w-full max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:absolute lg:inset-y-0 lg:left-1/2 lg:grid lg:-translate-x-1/2 lg:grid-cols-[minmax(0,1fr)_27rem] lg:items-end lg:gap-6 lg:px-8 lg:py-5">
+          <div className="mb-5 max-w-xl rounded-2xl border border-border bg-bg/90 p-4 shadow-lg backdrop-blur-md sm:p-5 lg:mb-0 lg:self-center">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{heroContent.heading}</h1>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-text-muted sm:text-base">{heroContent.paragraph}</p>
+          </div>
           <div className="w-full lg:pointer-events-auto lg:w-[27rem] lg:max-h-full lg:overflow-y-auto">
             <BookingWidget locations={activeLocations} cars={activeCars} minDate={kolkataTomorrow()} />
           </div>
@@ -150,17 +163,15 @@ async function HomepageContent() {
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Simple from start to finish</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">How it works</h2>
-            <p className="mt-3 text-base leading-7 text-text-muted">A straightforward way to get on the road and explore Kolkata.</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{howItWorks.heading}</h2>
+            <p className="mt-3 text-base leading-7 text-text-muted">{howItWorks.paragraph}</p>
           </div>
 
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-10 lg:grid-cols-4">
-            {[
-              { icon: CarFront, title: "Choose your car", description: "Pick the car that suits your plans and travel dates." },
-              { icon: ShieldCheck, title: "Verify once", description: "Complete your identity check before your first rental." },
-              { icon: Phone, title: "Contact on pickup day", description: "We’ll confirm the pickup details with you on the day." },
-              { icon: KeyRound, title: "Collect or get it delivered", description: "Pick up your car or arrange delivery at a Kolkata location." },
-            ].map(({ icon: Icon, title, description }, index) => (
+            {howItWorks.steps.map(({ title, description }, index) => {
+              const icons = [CarFront, ShieldCheck, Phone, KeyRound];
+              const Icon = icons[index]!;
+              return (
               <li key={title} className="rounded-2xl border border-border bg-bg p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-bg-alt text-accent"><Icon size={22} aria-hidden="true" /></span>
@@ -169,7 +180,8 @@ async function HomepageContent() {
                 <h3 className="mt-5 text-lg font-bold">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-text-muted">{description}</p>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </section>
@@ -264,7 +276,7 @@ async function HomepageContent() {
         </div>
       </section>
 
-      <section id="handovers" className="scroll-mt-6 py-12 sm:py-16 lg:py-20">
+      {handoverSectionEnabled && <section id="handovers" className="scroll-mt-6 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Good trips, happy handovers</p>
@@ -293,9 +305,9 @@ async function HomepageContent() {
             </li>)}
           </ul>}
         </div>
-      </section>
+      </section>}
 
-      <section id="spots" className="scroll-mt-6 bg-bg-alt py-12 sm:py-16 lg:py-20">
+      {famousSpotsEnabled && <section id="spots" className="scroll-mt-6 bg-bg-alt py-12 sm:py-16 lg:py-20">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Plan a day out</p>
@@ -328,19 +340,19 @@ async function HomepageContent() {
             })}
           </ul>}
         </div>
-      </section>
+      </section>}
 
       <section id="contact" className="scroll-mt-6 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Your next Kolkata drive</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Ready to explore Kolkata on your own time?</h2>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{finalCtaHeading}</h2>
             <p className="mt-3 text-base leading-7 text-text-muted">{finalCtaParagraph}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-            {callNumber ? <a href={`tel:${callNumber.tel}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold hover:bg-bg-alt"><Phone size={17} aria-hidden="true" />Call CEO</a> : <span aria-disabled="true" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold text-text-muted"><Phone size={17} aria-hidden="true" />Call CEO · Coming soon</span>}
-            {whatsappNumber ? <a href={`https://wa.me/${whatsappNumber.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold hover:bg-bg-alt"><MessageCircle size={17} aria-hidden="true" />WhatsApp CEO</a> : <span aria-disabled="true" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold text-text-muted"><MessageCircle size={17} aria-hidden="true" />WhatsApp CEO · Coming soon</span>}
-            <a href="/book" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-btn-text hover:opacity-90"><CarFront size={17} aria-hidden="true" />Book a car</a>
+            {callNumber ? <a href={`tel:${callNumber.tel}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold hover:bg-bg-alt"><Phone size={17} aria-hidden="true" />{callCtaLabel}</a> : <span aria-disabled="true" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold text-text-muted"><Phone size={17} aria-hidden="true" />Call CEO · Coming soon</span>}
+            {whatsappNumber ? <a href={`https://wa.me/${whatsappNumber.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold hover:bg-bg-alt"><MessageCircle size={17} aria-hidden="true" />{whatsappCtaLabel}</a> : <span aria-disabled="true" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-semibold text-text-muted"><MessageCircle size={17} aria-hidden="true" />WhatsApp CEO · Coming soon</span>}
+            <a href={bookCtaHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-btn-text hover:opacity-90"><CarFront size={17} aria-hidden="true" />{bookCtaLabel}</a>
           </div>
         </div>
       </section>
@@ -349,7 +361,7 @@ async function HomepageContent() {
         <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-10 lg:px-8 lg:py-12">
           <div>
             <Link href="/" className="inline-flex min-h-11 items-center font-bold">Kolkata Car Rental</Link>
-            <p className="mt-2 max-w-xs text-sm leading-6 text-text-muted">Self-drive cars for exploring Kolkata on your own time.</p>
+            <p className="mt-2 max-w-xs text-sm leading-6 text-text-muted">{footerDescription}</p>
           </div>
 
           <nav aria-label="Footer quick links">
@@ -368,8 +380,8 @@ async function HomepageContent() {
           <div>
             <h2 className="font-semibold">Contact</h2>
             <ul className="mt-2 space-y-1">
-              {callNumber && <li><a href={`tel:${callNumber.tel}`} className="inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text"><Phone size={15} aria-hidden="true" /> Call CEO</a></li>}
-              {whatsappNumber && <li><a href={`https://wa.me/${whatsappNumber.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text"><MessageCircle size={15} aria-hidden="true" /> WhatsApp</a></li>}
+              {callNumber && <li><a href={`tel:${callNumber.tel}`} className="inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text"><Phone size={15} aria-hidden="true" /> {callCtaLabel}</a></li>}
+              {whatsappNumber && <li><a href={`https://wa.me/${whatsappNumber.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text"><MessageCircle size={15} aria-hidden="true" /> {whatsappCtaLabel}</a></li>}
               {!callNumber && !whatsappNumber && <li><span className="inline-flex min-h-11 items-center text-sm text-text-muted">Contact details coming soon</span></li>}
             </ul>
             {socialLinks.length > 0 && <div className="mt-3"><h3 className="text-sm font-semibold">Follow us</h3><ul className="mt-1 flex flex-wrap gap-x-4">{socialLinks.map((link) => <li key={link.label}><a href={link.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-text-muted hover:text-text">{link.label}</a></li>)}</ul></div>}

@@ -24,7 +24,7 @@ export default async function AdminReviewsPage() {
   };
 
   return <div className="mx-auto w-full max-w-6xl space-y-6">
-    <div><Link href="/admin" className="inline-flex min-h-11 items-center font-semibold text-accent">← Dashboard</Link></div>
+    <div className="flex flex-wrap gap-3"><Link href="/admin" className="inline-flex min-h-11 items-center font-semibold text-accent">← Dashboard</Link><Link href="/admin/content/homepage" className="inline-flex min-h-11 items-center font-semibold text-accent">Edit hero and How it works</Link><Link href="/admin/content/contact" className="inline-flex min-h-11 items-center font-semibold text-accent">Edit contact and footer</Link><Link href="/admin/content/handovers" className="inline-flex min-h-11 items-center font-semibold text-accent">Manage handover photos</Link><Link href="/admin/content/spots" className="inline-flex min-h-11 items-center font-semibold text-accent">Manage famous spots</Link></div>
     <header>
       <p className="text-sm font-semibold text-accent">Website Content Management</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight">Google reviews</h1>

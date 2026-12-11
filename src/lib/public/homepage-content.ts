@@ -39,8 +39,30 @@ export async function getHomepageContent() {
       fromLabel: spots.fromLabel, toLabel: spots.toLabel, distanceKm: spots.distanceKm, mapsUrl: spots.mapsUrl,
     }).from(spots).where(eq(spots.isEnabled, true)).orderBy(asc(spots.sortOrder), asc(spots.name)),
     db.select({ key: siteSettings.key, valueJson: siteSettings.valueJson }).from(siteSettings)
-      .where(inArray(siteSettings.key, ["ceo_call_number", "ceo_whatsapp_number", "final_cta_paragraph", "facebook_url", "instagram_url", "youtube_url"])),
+      .where(inArray(siteSettings.key, ["ceo_call_number", "ceo_whatsapp_number", "final_cta_heading", "final_cta_paragraph", "call_cta_label", "whatsapp_cta_label", "book_cta_label", "book_cta_href", "footer_description", "facebook_url", "instagram_url", "youtube_url", "handovers_enabled", "spots_enabled", "hero_image_url", "hero_heading", "hero_paragraph", "how_it_works_heading", "how_it_works_paragraph", "how_it_works_step_1", "how_it_works_step_2", "how_it_works_step_3", "how_it_works_step_4"])),
   ]);
+
+  const handoverSectionSetting = contactSettings.find((setting) => setting.key === "handovers_enabled")?.valueJson;
+  const spotsSectionSetting = contactSettings.find((setting) => setting.key === "spots_enabled")?.valueJson;
+  const readText = (key: string, fallback: string) => {
+    const value = contactSettings.find((setting) => setting.key === key)?.valueJson;
+    return typeof value === "string" ? value : fallback;
+  };
+  const defaultSteps = [
+    { title: "Choose your car", description: "Pick the car that suits your plans and travel dates." },
+    { title: "Verify once", description: "Complete your identity check before your first rental." },
+    { title: "Contact on pickup day", description: "We’ll confirm the pickup details with you on the day." },
+    { title: "Collect or get it delivered", description: "Pick up your car or arrange delivery at a Kolkata location." },
+  ];
+  const howItWorksSteps = defaultSteps.map((fallback, index) => {
+    const value = contactSettings.find((setting) => setting.key === `how_it_works_step_${index + 1}`)?.valueJson;
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return fallback;
+    const step = value as Record<string, unknown>;
+    return {
+      title: typeof step.title === "string" ? step.title : fallback.title,
+      description: typeof step.description === "string" ? step.description : fallback.description,
+    };
+  });
 
   return {
     activeLocations,
@@ -48,7 +70,19 @@ export async function getHomepageContent() {
     reviewEntries,
     reviewSettings: reviewSummaries[0] ?? null,
     handovers,
+    handoverSectionEnabled: typeof handoverSectionSetting === "boolean" ? handoverSectionSetting : true,
     famousSpots,
+    famousSpotsEnabled: typeof spotsSectionSetting === "boolean" ? spotsSectionSetting : true,
+    heroContent: {
+      imageUrl: readText("hero_image_url", "/images/Kolkata_-City-of-Joy-Collage.webp"),
+      heading: readText("hero_heading", "Rent a car in Kolkata"),
+      paragraph: readText("hero_paragraph", "Explore the City of Joy at your own pace with a car that fits your trip."),
+    },
+    howItWorks: {
+      heading: readText("how_it_works_heading", "How it works"),
+      paragraph: readText("how_it_works_paragraph", "A straightforward way to get on the road and explore Kolkata."),
+      steps: howItWorksSteps,
+    },
     contactSettings,
   };
 }

@@ -113,11 +113,11 @@
 
 ## PART 8 – Website Content Management
 - [x] 8.1 Reviews CRUD + summary settings + order + enable/disable (done 2026-12-12)
-- [ ] 8.2 Handover photos CRUD (permission checkbox) + section toggle
-- [ ] 8.3 Famous spots CRUD + section toggle
-- [ ] 8.4 Hero image, headings, paragraphs, How-it-works content
-- [ ] 8.5 CEO call number, WhatsApp number, CTA, footer content
-- [ ] 8.6 Cache revalidation after every content save
+- [x] 8.2 Handover photos CRUD (permission checkbox) + section toggle (done 2026-12-12)
+- [x] 8.3 Famous spots CRUD + section toggle (done 2026-12-12)
+- [x] 8.4 Hero image, headings, paragraphs, How-it-works content (done 2026-12-12)
+- [x] 8.5 CEO call number, WhatsApp number, CTA, footer content (done 2026-12-12)
+- [x] 8.6 Cache revalidation after every content save (done 2026-12-12)
 
 ## PART 9 – No-Service & Booking Stop
 - [ ] 9.1 Stop-all-bookings (dates, reason, public notice)
@@ -170,7 +170,7 @@
 | 5 | Customer Booking Flow | Complete |
 | 6 | Admin: Dashboard, Bookings, Customers | Complete |
 | 7 | Pricing, Add-ons & Terms | Complete |
-| 8 | Website Content Management | Not started |
+| 8 | Website Content Management | Complete |
 | 9 | No-Service & Booking Stop | Not started |
 | 10 | Email & Storage Management | Not started |
 | 11 | Online Payments | Not started |
