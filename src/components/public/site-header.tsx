@@ -5,11 +5,11 @@ import { useState } from "react";
 import { CarFront, Menu, X } from "lucide-react";
 
 const links = [
-  { label: "Cars", href: "#cars" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Locations", href: "#locations" },
-  { label: "Reviews", href: "#reviews" },
-  { label: "Spots", href: "#spots" },
+  { label: "Cars", href: "/#cars" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Locations", href: "/#locations" },
+  { label: "Reviews", href: "/#reviews" },
+  { label: "Spots", href: "/#spots" },
 ];
 
 export function SiteHeader() {
@@ -28,11 +28,11 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {links.map((link) => <a key={link.href} href={link.href} className="flex min-h-11 items-center text-sm font-medium text-text-muted transition-colors hover:text-text">{link.label}</a>)}
+          {links.map((link) => <Link key={link.href} href={link.href} className="flex min-h-11 items-center text-sm font-medium text-text-muted transition-colors hover:text-text">{link.label}</Link>)}
         </nav>
 
         <div className="flex items-center gap-2">
-          <a href="#contact" className="hidden min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold transition-colors hover:bg-bg-alt sm:inline-flex">Call</a>
+          <Link href="/#contact" className="hidden min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold transition-colors hover:bg-bg-alt sm:inline-flex">Call</Link>
           <button type="button" className="flex size-11 items-center justify-center rounded-xl border border-border transition-colors hover:bg-bg-alt lg:hidden" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-site-navigation" onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
@@ -41,8 +41,8 @@ export function SiteHeader() {
 
       {menuOpen && <nav id="mobile-site-navigation" aria-label="Mobile navigation" className="absolute inset-x-0 top-full border-b border-border bg-bg px-4 pb-4 pt-2 shadow-lg sm:px-6 lg:hidden">
         <div className="mx-auto flex w-full max-w-7xl flex-col">
-          {links.map((link) => <a key={link.href} href={link.href} onClick={closeMenu} className="flex min-h-12 items-center border-b border-border text-base font-medium last:border-b-0">{link.label}</a>)}
-          <a href="#contact" onClick={closeMenu} className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-btn px-4 text-sm font-semibold text-btn-text">Call</a>
+          {links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenu} className="flex min-h-12 items-center border-b border-border text-base font-medium last:border-b-0">{link.label}</Link>)}
+          <Link href="/#contact" onClick={closeMenu} className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-btn px-4 text-sm font-semibold text-btn-text">Call</Link>
         </div>
       </nav>}
     </header>

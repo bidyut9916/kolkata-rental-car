@@ -53,16 +53,16 @@
 - [x] 3.3 Booking widget (location, pickup date, drop date, car, Book button) with validation (done 2026-12-11)
 - [x] 3.4 Our Cars grid: 3 per row laptop, 2 tablet, 1 mobile (done 2026-12-11)
 - [x] 3.5 Car card with all details + availability badge + Details/Book now (done 2026-12-11)
-- [ ] 3.6 Car details page/modal
-- [ ] 3.7 How it works section
-- [ ] 3.8 Pickup from anywhere in Kolkata section (free/charge display)
-- [ ] 3.9 Google Reviews section (summary card + review cards per screenshot)
-- [ ] 3.10 Smiles in Every Handover section
-- [ ] 3.11 Famous Spots in Kolkata section
-- [ ] 3.12 Final CTA: paragraph + Call / WhatsApp / Book buttons
-- [ ] 3.13 Footer with Admin Login link
-- [ ] 3.14 SEO, metadata, sitemap, robots; ISR + tag revalidation
-- [ ] 3.15 Responsive check at 360/390/768/1024/1280/1536px
+- [x] 3.6 Car details page/modal (done 2026-12-11)
+- [x] 3.7 How it works section (done 2026-12-11)
+- [x] 3.8 Pickup from anywhere in Kolkata section (free/charge display) (done 2026-12-11)
+- [x] 3.9 Google Reviews section (summary card + review cards per screenshot) (done 2026-12-11)
+- [x] 3.10 Smiles in Every Handover section (done 2026-12-11)
+- [x] 3.11 Famous Spots in Kolkata section (done 2026-12-11)
+- [x] 3.12 Final CTA: paragraph + Call / WhatsApp / Book buttons (done 2026-12-11)
+- [x] 3.13 Footer with Admin Login link (done 2026-12-11)
+- [x] 3.14 SEO, metadata, sitemap, robots; ISR + tag revalidation (done 2026-12-11)
+- [x] 3.15 Responsive check at 360/390/768/1024/1280/1536px (done 2026-12-11)
 
 ## PART 4 – Availability & Pricing Engine
 - [ ] 4.1 `lib/availability.ts` (overlap, buffer, service blocks, global stop, holds)
@@ -165,7 +165,7 @@
 | 0 | Project Setup | Complete |
 | 1 | Database, Auth & Admin Setup | Complete |
 | 2 | Admin Shell, Cars & Locations | Complete |
-| 3 | Public Homepage | Not started |
+| 3 | Public Homepage | Complete |
 | 4 | Availability & Pricing Engine | Not started |
 | 5 | Customer Booking Flow | Not started |
 | 6 | Admin: Dashboard, Bookings, Customers | Not started |

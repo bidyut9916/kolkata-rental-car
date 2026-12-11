@@ -10,6 +10,7 @@ import { recordAdminAuditEvent } from "@/lib/auth/audit-log";
 import { db } from "@/lib/db/client";
 import { bookings, locations } from "@/lib/db/app-schema";
 import { locationSchema } from "@/lib/locations/location-validation";
+import { revalidatePublicHomepage } from "@/lib/public/revalidation";
 
 export type LocationFormState = { error?: string };
 export const initialLocationFormState: LocationFormState = {};
@@ -29,6 +30,7 @@ export async function setLocationActive(formData: FormData): Promise<void> {
     action: isActive ? "location.activated" : "location.deactivated",
     targetType: "location", targetId: parsed.data.id,
   });
+  revalidatePublicHomepage();
   redirect("/admin/locations");
 }
 
@@ -61,6 +63,7 @@ export async function removeLocation(formData: FormData): Promise<void> {
       targetType: "location", targetId: id,
     });
   }
+  revalidatePublicHomepage();
   redirect("/admin/locations");
 }
 
@@ -90,6 +93,7 @@ export async function createLocation(_previous: LocationFormState, formData: For
   } catch {
     return { error: "The pickup location could not be saved. Please try again." };
   }
+  revalidatePublicHomepage();
   redirect("/admin/locations");
 }
 
@@ -113,5 +117,6 @@ export async function updateLocation(_previous: LocationFormState, formData: For
   } catch {
     return { error: "The pickup location could not be updated. Please try again." };
   }
+  revalidatePublicHomepage();
   redirect("/admin/locations");
 }

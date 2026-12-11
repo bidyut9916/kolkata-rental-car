@@ -23,7 +23,7 @@ export function BookingWidget({ locations, cars, minDate }: Props) {
   const errorFor = (field: keyof BookingSearchState["fieldErrors"]) => state.fieldErrors[field];
 
   return (
-    <form action={action} autoComplete="off" className="rounded-3xl border border-btn-text/80 bg-bg/65 p-4 shadow-xl backdrop-blur-xl sm:p-5">
+    <form id="booking-widget" action={action} autoComplete="off" className="rounded-3xl border border-btn-text/80 bg-bg/65 p-4 shadow-xl backdrop-blur-xl sm:p-5">
       <h2 className="sr-only">Plan your trip</h2>
 
       {state.error && <p role="alert" className="mb-3 rounded-xl border border-accent bg-bg px-3 py-2 text-sm text-accent">{state.error}</p>}

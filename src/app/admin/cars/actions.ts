@@ -10,6 +10,7 @@ import { recordAdminAuditEvent } from "@/lib/auth/audit-log";
 import { createCarSchema } from "@/lib/cars/car-validation";
 import { db } from "@/lib/db/client";
 import { bookings, carImages, cars } from "@/lib/db/app-schema";
+import { revalidatePublicHomepage } from "@/lib/public/revalidation";
 
 export type CarFormState = { error?: string };
 export const initialCarFormState: CarFormState = {};
@@ -38,6 +39,7 @@ export async function removeCar(formData: FormData): Promise<void> {
     }
     await recordAdminAuditEvent(requestHeaders, { action: archived ? "car.archived" : "car.deleted", targetType: "car", targetId: id });
   }
+  revalidatePublicHomepage();
   redirect("/admin/cars");
 }
 
@@ -79,6 +81,7 @@ export async function createCar(_previousState: CarFormState, formData: FormData
   } catch {
     return { error: "The car could not be saved. Please try again." };
   }
+  revalidatePublicHomepage();
   redirect("/admin/cars");
 }
 
@@ -131,5 +134,6 @@ export async function updateCar(_previousState: CarFormState, formData: FormData
   } catch {
     return { error: "The car could not be updated. Please try again." };
   }
+  revalidatePublicHomepage();
   redirect("/admin/cars");
 }
