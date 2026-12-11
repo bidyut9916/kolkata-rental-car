@@ -62,15 +62,15 @@
 - [x] 3.12 Final CTA: paragraph + Call / WhatsApp / Book buttons (done 2026-12-11)
 - [x] 3.13 Footer with Admin Login link (done 2026-12-11)
 - [x] 3.14 SEO, metadata, sitemap, robots; ISR + tag revalidation (done 2026-12-11)
-- [x] 3.15 Responsive check at 360/390/768/1024/1280/1536px (done 2026-12-11)
+- [ ] 3.15 Responsive check at 360/390/768/1024/1280/1536px
 
 ## PART 4 – Availability & Pricing Engine
-- [ ] 4.1 `lib/availability.ts` (overlap, buffer, service blocks, global stop, holds)
-- [ ] 4.2 `lib/pricing.ts` (days, extra hours, fees, add-ons, discount, snapshot)
-- [ ] 4.3 Unit tests for both (edge cases: 2d 6h, exact 24h, overlap boundaries)
-- [ ] 4.4 `/api/availability` (no cache)
-- [ ] 4.5 `/api/quote`
-- [ ] 4.6 Wire real availability into homepage badges and widget
+- [x] 4.1 `lib/availability.ts` (overlap, buffer, service blocks, global stop, holds) (done 2026-12-11)
+- [x] 4.2 `lib/pricing.ts` (days, extra hours, fees, add-ons, discount, snapshot) (done 2026-12-11)
+- [x] 4.3 Unit tests for both (edge cases: 2d 6h, exact 24h, overlap boundaries) (done 2026-12-11)
+- [x] 4.4 `/api/availability` (no cache) (done 2026-12-11)
+- [x] 4.5 `/api/quote` (done 2026-12-11)
+- [x] 4.6 Wire real availability into homepage badges and widget (done 2026-12-11)
 
 ## PART 5 – Customer Booking Flow
 - [ ] 5.1 `/book` multi-step shell with prefilled values and progress bar
@@ -165,8 +165,8 @@
 | 0 | Project Setup | Complete |
 | 1 | Database, Auth & Admin Setup | Complete |
 | 2 | Admin Shell, Cars & Locations | Complete |
-| 3 | Public Homepage | Complete |
-| 4 | Availability & Pricing Engine | Not started |
+| 3 | Public Homepage | Not started |
+| 4 | Availability & Pricing Engine | Complete |
 | 5 | Customer Booking Flow | Not started |
 | 6 | Admin: Dashboard, Bookings, Customers | Not started |
 | 7 | Pricing, Add-ons & Terms | Not started |

@@ -1,13 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { and, gt, inArray, isNull, lt, or } from "drizzle-orm";
 import { connection } from "next/server";
 import { CarFront, ExternalLink, KeyRound, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { BookingWidget } from "@/components/public/booking-widget";
+import { CarAvailability } from "@/components/public/car-availability";
 import { SiteHeader } from "@/components/public/site-header";
-import { db } from "@/lib/db/client";
-import { bookings, serviceBlocks } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { getHomepageContent } from "@/lib/public/homepage-content";
 
@@ -27,14 +25,9 @@ function kolkataTomorrow() {
   return new Date(Date.UTC(year!, month! - 1, day! + 1)).toISOString().slice(0, 10);
 }
 
-function kolkataDayWindow() {
-  const [year, month, day] = kolkataToday().split("-").map(Number);
-  const startAt = Date.UTC(year!, month! - 1, day!) - 330 * 60 * 1000;
+function kolkataDateWindow(date: string) {
+  const startAt = Date.parse(`${date}T00:00:00+05:30`);
   return { startAt, endAt: startAt + 24 * 60 * 60 * 1000 };
-}
-
-function currentEpoch() {
-  return Date.now();
 }
 
 function safeMapsHref(value: string | null) {
@@ -71,26 +64,7 @@ async function HomepageContent() {
   const content = await getHomepageContent();
   const { activeLocations, activeCars, reviewEntries, reviewSettings, handovers, famousSpots, contactSettings } = content;
   await connection();
-  const now = currentEpoch();
-  const today = kolkataDayWindow();
-  const [activeBookings, activeServiceBlocks] = await Promise.all([
-    db.select({ carId: bookings.carId }).from(bookings).where(and(
-      inArray(bookings.status, ["pending", "awaiting_verification", "awaiting_payment", "confirmed", "vehicle_handed_over", "ongoing"]),
-      lt(bookings.startAt, today.endAt), gt(bookings.endAt, today.startAt),
-    )),
-    db.select({ carId: serviceBlocks.carId, endAt: serviceBlocks.endAt }).from(serviceBlocks).where(and(
-      inArray(serviceBlocks.status, ["scheduled", "active"]),
-      lt(serviceBlocks.startAt, now), gt(serviceBlocks.endAt, now),
-      or(isNull(serviceBlocks.endedEarlyAt), gt(serviceBlocks.endedEarlyAt, now)),
-    )),
-  ]);
-
-  const bookedCarIds = new Set(activeBookings.map(({ carId }) => carId));
-  const serviceByCar = new Map<string, { carId: string; endAt: number }>();
-  for (const block of activeServiceBlocks) {
-    const current = serviceByCar.get(block.carId);
-    if (!current || block.endAt > current.endAt) serviceByCar.set(block.carId, block);
-  }
+  const tomorrowWindow = kolkataDateWindow(kolkataTomorrow());
   const computedRating = reviewEntries.length ? reviewEntries.reduce((sum, review) => sum + review.rating, 0) / reviewEntries.length : 0;
   const averageRating = reviewSettings?.mode === "manual" ? reviewSettings.avgRating : computedRating;
   const reviewCount = reviewSettings?.mode === "manual" ? reviewSettings.reviewCount : reviewEntries.length;
@@ -152,14 +126,8 @@ async function HomepageContent() {
                 <div className="relative aspect-[16/10] bg-bg-alt">
                   <Image src={car.mainImageUrl} alt={`${car.brand} ${car.model}`} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1439px) 33vw, 400px" unoptimized className="object-contain p-4 sm:p-6" />
                 </div>
-                {(() => {
-                  const service = serviceByCar.get(car.id);
-                  const availability = service
-                    ? { label: `Under service · available after ${Math.max(1, Math.ceil((service.endAt - now) / 86_400_000))} ${Math.max(1, Math.ceil((service.endAt - now) / 86_400_000)) === 1 ? "day" : "days"}`, unavailable: true }
-                    : bookedCarIds.has(car.id) ? { label: "Booked today", unavailable: true } : { label: "Available today", unavailable: false };
-                  const bookingHref = `/book?carId=${encodeURIComponent(car.id)}`;
-                  return <div className="p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">{car.brand}</p><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${availability.unavailable ? "bg-accent/10 text-accent" : "bg-bg-alt text-text"}`}>{availability.label}</span></div>
+                <div className="p-4 sm:p-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">{car.brand}</p>
                     <h3 className="mt-1 text-xl font-bold">{car.name}</h3>
                     <p className="mt-2 text-lg font-bold">₹{car.dailyRate.toLocaleString("en-IN")} <span className="text-sm font-medium text-text-muted">/ day</span></p>
                     <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border pt-4 text-sm text-text-muted">
@@ -167,15 +135,12 @@ async function HomepageContent() {
                     </ul>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                       <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold">{car.bodyType}</span>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <a href={`/cars/${encodeURIComponent(car.slug)}`} aria-label={`Details for ${car.name}`} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold hover:bg-bg-alt">Details</a>
-                        <a href={bookingHref} aria-label={`${availability.unavailable ? "Choose dates for" : "Book"} ${car.name}`} className={`inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold ${availability.unavailable ? "border border-border text-text hover:bg-bg-alt" : "bg-accent text-btn-text hover:opacity-90"}`}>
-                          {availability.unavailable ? "Choose dates" : "Book now"}
-                        </a>
+                        <CarAvailability carId={car.id} carName={car.name} startAt={tomorrowWindow.startAt} endAt={tomorrowWindow.endAt} />
                       </div>
                     </div>
-                  </div>;
-                })()}
+                  </div>
               </article>
             </li>)}
           </ul>}
