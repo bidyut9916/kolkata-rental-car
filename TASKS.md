@@ -48,11 +48,11 @@
 - [x] 2.9 Seed script with sample cars and Kolkata locations (dev only) (done 2026-12-11)
 
 ## PART 3 – Public Homepage
-- [ ] 3.1 Header + mobile menu
-- [ ] 3.2 Hero: image left / booking widget right; stacked on mobile
-- [ ] 3.3 Booking widget (location, pickup date, drop date, car, Book button) with validation
-- [ ] 3.4 Our Cars grid: 3 per row laptop, 2 tablet, 1 mobile
-- [ ] 3.5 Car card with all details + availability badge + Details/Book now
+- [x] 3.1 Header + mobile menu (done 2026-12-11)
+- [x] 3.2 Hero: image left / booking widget right; stacked on mobile (done 2026-12-11)
+- [x] 3.3 Booking widget (location, pickup date, drop date, car, Book button) with validation (done 2026-12-11)
+- [x] 3.4 Our Cars grid: 3 per row laptop, 2 tablet, 1 mobile (done 2026-12-11)
+- [x] 3.5 Car card with all details + availability badge + Details/Book now (done 2026-12-11)
 - [ ] 3.6 Car details page/modal
 - [ ] 3.7 How it works section
 - [ ] 3.8 Pickup from anywhere in Kolkata section (free/charge display)

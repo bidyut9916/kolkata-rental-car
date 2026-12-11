@@ -1,118 +1,136 @@
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CarFront, Check, Circle, Images, LayoutDashboard, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { Suspense } from "react";
+import { and, asc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
+import { connection } from "next/server";
+import { BookingWidget } from "@/components/public/booking-widget";
+import { SiteHeader } from "@/components/public/site-header";
+import { db } from "@/lib/db/client";
+import { bookings, cars, locations, serviceBlocks } from "@/lib/db/schema";
 
-const delivered = [
-  {
-    number: "01",
-    icon: ShieldCheck,
-    title: "Secure admin access",
-    description: "Email and password sign-in, TOTP verification, recovery codes, rate limits, and server-side admin checks.",
-    status: "Implemented",
-  },
-  {
-    number: "02",
-    icon: LayoutDashboard,
-    title: "Responsive admin workspace",
-    description: "A mobile drawer, collapsible desktop sidebar, all 11 management sections, and logout.",
-    status: "Implemented",
-  },
-  {
-    number: "03",
-    icon: CarFront,
-    title: "Car management",
-    description: "Search and filter cars, add a car, edit its details and price, and switch active status.",
-    status: "Implemented",
-  },
-  {
-    number: "04",
-    icon: Images,
-    title: "Image uploads",
-    description: "Admin-authorized Vercel Blob uploads with image compression and type and size validation.",
-    status: "Implemented",
-  },
-];
+function kolkataToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
 
-const nextTasks = [
-  "Archive cars safely when bookings reference them",
-  "Add and manage Kolkata pickup locations",
-  "Seed development with sample cars and locations",
-];
+function kolkataTomorrow() {
+  const [year, month, day] = kolkataToday().split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 1, day! + 1)).toISOString().slice(0, 10);
+}
+
+function kolkataDayWindow() {
+  const [year, month, day] = kolkataToday().split("-").map(Number);
+  const startAt = Date.UTC(year!, month! - 1, day!) - 330 * 60 * 1000;
+  return { startAt, endAt: startAt + 24 * 60 * 60 * 1000 };
+}
+
+function currentEpoch() {
+  return Date.now();
+}
 
 export default function Home() {
+  return <Suspense fallback={<main className="min-h-screen bg-bg" aria-busy="true"><p className="sr-only">Loading the car rental homepage</p></main>}><HomepageContent /></Suspense>;
+}
+
+async function HomepageContent() {
+  await connection();
+  const now = currentEpoch();
+  const today = kolkataDayWindow();
+  const [activeLocations, activeCars, activeBookings, activeServiceBlocks] = await Promise.all([
+    db.select({ id: locations.id, name: locations.name }).from(locations)
+      .where(eq(locations.isActive, true)).orderBy(asc(locations.sortOrder), asc(locations.name)),
+    db.select({
+      id: cars.id, slug: cars.slug, name: cars.name, brand: cars.brand, model: cars.model,
+      mainImageUrl: cars.mainImageUrl, dailyRate: cars.dailyRate, mileageKmpl: cars.mileageKmpl,
+      fuelType: cars.fuelType, transmission: cars.transmission, seats: cars.seats, bodyType: cars.bodyType,
+    }).from(cars)
+      .where(and(eq(cars.isActive, true), eq(cars.isArchived, false))).orderBy(asc(cars.displayOrder), asc(cars.name)),
+    db.select({ carId: bookings.carId }).from(bookings).where(and(
+      inArray(bookings.status, ["pending", "awaiting_verification", "awaiting_payment", "confirmed", "vehicle_handed_over", "ongoing"]),
+      lt(bookings.startAt, today.endAt), gt(bookings.endAt, today.startAt),
+    )),
+    db.select({ carId: serviceBlocks.carId, endAt: serviceBlocks.endAt }).from(serviceBlocks).where(and(
+      inArray(serviceBlocks.status, ["scheduled", "active"]),
+      lt(serviceBlocks.startAt, now), gt(serviceBlocks.endAt, now),
+      or(isNull(serviceBlocks.endedEarlyAt), gt(serviceBlocks.endedEarlyAt, now)),
+    )),
+  ]);
+
+  const bookedCarIds = new Set(activeBookings.map(({ carId }) => carId));
+  const serviceByCar = new Map<string, { carId: string; endAt: number }>();
+  for (const block of activeServiceBlocks) {
+    const current = serviceByCar.get(block.carId);
+    if (!current || block.endAt > current.endAt) serviceByCar.set(block.carId, block);
+  }
+
   return (
     <main className="min-h-screen bg-bg text-text">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-h-11 items-center gap-3" aria-label="Kolkata Car Rental home">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-btn text-btn-text"><CarFront size={22} aria-hidden="true" /></span>
-          <span><span className="block text-sm font-bold sm:text-base">Kolkata Car Rental</span><span className="block text-xs text-text-muted">Owner workspace preview</span></span>
-        </Link>
-        <Link href="/admin/login" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-sm font-semibold hover:bg-bg-alt sm:px-4">
-          Admin sign in <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
-      </header>
+      <SiteHeader />
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-5 sm:px-6 sm:pb-14 lg:px-8 lg:pt-10">
-        <div className="overflow-hidden rounded-[2rem] bg-btn px-5 py-8 text-btn-text sm:px-9 sm:py-12 lg:px-14 lg:py-16">
-          <div className="max-w-3xl">
-            <p className="inline-flex min-h-9 items-center gap-2 rounded-full border border-btn-text/25 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-btn-text/80">
-              <span className="size-2 rounded-full bg-accent" /> Project progress · Part 2 in progress
-            </p>
-            <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">A secure foundation for your Kolkata car rental.</h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-btn-text/75 sm:text-lg">
-              Here’s what is ready to review so far: the admin foundation, car-management workflow, and protected image uploads. The customer booking experience comes in a later phase.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/admin/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-bg px-5 text-sm font-bold text-text hover:opacity-90">Open admin sign in <ArrowRight size={17} aria-hidden="true" /></Link>
-              <a href="#completed" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-btn-text/30 px-5 text-sm font-semibold hover:bg-btn-text/10">Review completed work</a>
-            </div>
-          </div>
-          <div className="mt-10 grid gap-3 border-t border-btn-text/20 pt-6 sm:grid-cols-3 sm:gap-6">
-            <div><p className="text-3xl font-bold">28</p><p className="mt-1 text-sm text-btn-text/70">tracker tasks completed</p></div>
-            <div><p className="text-3xl font-bold">11</p><p className="mt-1 text-sm text-btn-text/70">admin sections in the shell</p></div>
-            <div><p className="text-3xl font-bold">5 / 9</p><p className="mt-1 text-sm text-btn-text/70">Part 2 tasks complete</p></div>
+      <section className="relative" aria-label="Kolkata car rental booking">
+        <h1 className="sr-only">Rent a car in Kolkata</h1>
+        <Image
+          src="/images/Kolkata_-City-of-Joy-Collage.webp"
+          alt="Kolkata collage featuring the city's landmarks, food, culture and yellow taxi"
+          width={1672}
+          height={940}
+          priority
+          sizes="100vw"
+          className="block h-auto w-full"
+        />
+        <div className="mx-auto w-full max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:absolute lg:inset-y-0 lg:left-1/2 lg:flex lg:-translate-x-1/2 lg:items-end lg:justify-end lg:px-8 lg:py-5">
+          <div className="w-full lg:pointer-events-auto lg:w-[27rem] lg:max-h-full lg:overflow-y-auto">
+            <BookingWidget locations={activeLocations} cars={activeCars} minDate={kolkataTomorrow()} />
           </div>
         </div>
       </section>
 
-      <section id="completed" className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 pb-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div><p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Ready to inspect</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">What’s implemented</h2></div>
-          <p className="max-w-lg text-sm leading-6 text-text-muted">The admin routes require an authenticated owner or developer account. Data-backed workflows depend on valid production database and Blob settings.</p>
+      <section id="cars" className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Our fleet</p><h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Choose a car for your trip</h2></div>
+          <p className="max-w-lg text-base leading-7 text-text-muted">Browse the cars available for your Kolkata journey.</p>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {delivered.map(({ number, icon: Icon, title, description, status }) => (
-            <article key={number} className="flex min-h-64 flex-col rounded-2xl border border-border bg-bg p-5 sm:p-6">
-              <div className="flex items-center justify-between"><span className="flex size-11 items-center justify-center rounded-xl bg-bg-alt"><Icon size={21} aria-hidden="true" /></span><span className="text-xs font-semibold text-text-muted">{number}</span></div>
-              <h3 className="mt-5 text-lg font-bold">{title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-text-muted">{description}</p>
-              <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold"><Check size={16} className="text-accent" aria-hidden="true" />{status}</p>
-            </article>
-          ))}
-        </div>
+        {activeCars.length === 0 ? <div className="mt-7 rounded-2xl border border-border bg-bg-alt px-5 py-12 text-center"><p className="text-lg font-semibold">Our cars are being updated.</p><p className="mt-2 text-text-muted">Please check back soon.</p></div> :
+          <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+            {activeCars.map((car) => <li key={car.id}>
+              <article className="h-full overflow-hidden rounded-2xl border border-border bg-bg transition-shadow hover:shadow-md">
+                <div className="relative aspect-[16/10] bg-bg-alt">
+                  <Image src={car.mainImageUrl} alt={`${car.brand} ${car.model}`} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1439px) 33vw, 400px" unoptimized className="object-contain p-4 sm:p-6" />
+                </div>
+                {(() => {
+                  const service = serviceByCar.get(car.id);
+                  const availability = service
+                    ? { label: `Under service · available after ${Math.max(1, Math.ceil((service.endAt - now) / 86_400_000))} ${Math.max(1, Math.ceil((service.endAt - now) / 86_400_000)) === 1 ? "day" : "days"}`, unavailable: true }
+                    : bookedCarIds.has(car.id) ? { label: "Booked today", unavailable: true } : { label: "Available today", unavailable: false };
+                  const bookingHref = `/book?carId=${encodeURIComponent(car.id)}`;
+                  return <div className="p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">{car.brand}</p><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${availability.unavailable ? "bg-accent/10 text-accent" : "bg-bg-alt text-text"}`}>{availability.label}</span></div>
+                    <h3 className="mt-1 text-xl font-bold">{car.name}</h3>
+                    <p className="mt-2 text-lg font-bold">₹{car.dailyRate.toLocaleString("en-IN")} <span className="text-sm font-medium text-text-muted">/ day</span></p>
+                    <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border pt-4 text-sm text-text-muted">
+                      <li>{car.seats} seats</li><li>{car.transmission}</li><li>{car.fuelType}</li><li>{car.mileageKmpl ? `${car.mileageKmpl} kmpl` : "Mileage varies"}</li>
+                    </ul>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold">{car.bodyType}</span>
+                      <div className="flex gap-2">
+                        <a href={`/cars/${encodeURIComponent(car.slug)}`} aria-label={`Details for ${car.name}`} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold hover:bg-bg-alt">Details</a>
+                        <a href={bookingHref} aria-label={`${availability.unavailable ? "Choose dates for" : "Book"} ${car.name}`} className={`inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold ${availability.unavailable ? "border border-border text-text hover:bg-bg-alt" : "bg-accent text-btn-text hover:opacity-90"}`}>
+                          {availability.unavailable ? "Choose dates" : "Book now"}
+                        </a>
+                      </div>
+                    </div>
+                  </div>;
+                })()}
+              </article>
+            </li>)}
+          </ul>}
       </section>
-
-      <section className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-          <article className="rounded-2xl border border-border bg-bg-alt p-5 sm:p-7">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-text-muted">Next in Part 2</p>
-            <h2 className="mt-2 text-2xl font-bold">Finishing the operations setup</h2>
-            <ul className="mt-5 space-y-3">{nextTasks.map((task) => <li key={task} className="flex items-start gap-3 text-sm leading-6"><Circle size={17} className="mt-1 shrink-0 text-border" aria-hidden="true" />{task}</li>)}</ul>
-          </article>
-          <aside className="rounded-2xl border border-border bg-bg p-5 sm:p-7">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Deployment status</p>
-            <h2 className="mt-2 text-2xl font-bold">Production preview is live</h2>
-            <p className="mt-3 text-sm leading-6 text-text-muted">Vercel Speed Insights is included. Visit this page after deployment to start collecting performance events. The booking website and customer-facing car catalogue have not been built yet.</p>
-            <p className="mt-5 rounded-xl border border-border bg-bg-alt p-3 text-xs leading-5 text-text-muted">Admin sign-in and uploads depend on the production auth, D1 and Blob settings in Vercel. No local secrets are shown on this page.</p>
-          </aside>
-        </div>
-      </section>
-
-      <footer className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>Kolkata Car Rental · Project preview</p><p>Built mobile-first · Admin features require sign-in</p>
-        </div>
-      </footer>
     </main>
   );
 }
