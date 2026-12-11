@@ -22,6 +22,7 @@ export const serverEnvSchema = z.object({
   R2_ACCESS_KEY_ID: optionalString,
   R2_SECRET_ACCESS_KEY: optionalString,
   R2_BUCKET: z.string().default("customer-docs"),
+  BOOKING_SESSION_SECRET: optionalString.pipe(z.string().min(32).optional()),
   BLOB_READ_WRITE_TOKEN: optionalString,
   VERCEL_API_TOKEN: optionalString,
   RESEND_API_KEY: optionalString,

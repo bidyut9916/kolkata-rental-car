@@ -17,6 +17,49 @@ function openLocalWranglerD1() {
 
 const localDatabase = process.env.NODE_ENV === "production" ? null : openLocalWranglerD1();
 
+export type D1BatchStatement = { sql: string; params: unknown[]; returnsRows?: boolean };
+export type D1BatchResult = { rows: Record<string, unknown>[] };
+
+/** Executes a related set of writes as one SQLite/D1 transaction. */
+export async function runD1AtomicBatch(statements: D1BatchStatement[]): Promise<D1BatchResult[]> {
+  if (statements.length === 0) return [];
+  const database = localDatabase;
+  if (database) {
+    const runBatch = database.transaction(() => statements.map(({ sql, params, returnsRows }) => {
+      const statement = database.prepare(sql);
+      if (!returnsRows) {
+        statement.run(...params);
+        return { rows: [] };
+      }
+      return { rows: statement.all(...params) as Record<string, unknown>[] };
+    }));
+    return runBatch();
+  }
+
+  if (!env.CF_ACCOUNT_ID || !env.CF_D1_DATABASE_ID || !env.CF_API_TOKEN) {
+    throw new Error("Cloudflare D1 environment is not configured.");
+  }
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.CF_API_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ batch: statements.map(({ sql, params }) => ({ sql, params })) }),
+  });
+  if (!response.ok) throw new Error(`D1 batch request failed (${response.status}).`);
+  const payload: {
+    success: boolean;
+    errors?: { message?: string }[];
+    result?: { success?: boolean; results?: Record<string, unknown>[]; errors?: { message?: string }[] }[];
+  } = await response.json();
+  if (!payload.success || payload.result?.some((result) => result.success === false)) {
+    const batchError = payload.result?.flatMap((result) => result.errors ?? []).find((error) => error.message)?.message;
+    throw new Error(batchError ?? payload.errors?.[0]?.message ?? "D1 batch failed.");
+  }
+  return (payload.result ?? []).map((result) => ({ rows: result.results ?? [] }));
+}
+
 export const db = drizzle(async (sql, params, method) => {
   if (localDatabase) {
     const statement = localDatabase.prepare(sql);

@@ -62,7 +62,7 @@
 - [x] 3.12 Final CTA: paragraph + Call / WhatsApp / Book buttons (done 2026-12-11)
 - [x] 3.13 Footer with Admin Login link (done 2026-12-11)
 - [x] 3.14 SEO, metadata, sitemap, robots; ISR + tag revalidation (done 2026-12-11)
-- [ ] 3.15 Responsive check at 360/390/768/1024/1280/1536px
+- [x] 3.15 Responsive check at 360/390/768/1024/1280/1536px (done 2026-12-11)
 
 ## PART 4 – Availability & Pricing Engine
 - [x] 4.1 `lib/availability.ts` (overlap, buffer, service blocks, global stop, holds) (done 2026-12-11)
@@ -73,26 +73,26 @@
 - [x] 4.6 Wire real availability into homepage badges and widget (done 2026-12-11)
 
 ## PART 5 – Customer Booking Flow
-- [ ] 5.1 `/book` multi-step shell with prefilled values and progress bar
-- [ ] 5.2 Step 1: trip details incl. pickup/drop time and duration display
-- [ ] 5.3 Step 2: name, phone, WhatsApp, email
-- [ ] 5.4 R2 private bucket helper + presigned upload endpoint
-- [ ] 5.5 Step 3: Aadhaar + licence upload
-- [ ] 5.6 Step 3: live selfie capture
-- [ ] 5.7 Email OTP send/verify (Resend, rate limited, expiry)
-- [ ] 5.8 Step 4: admin-managed add-ons
-- [ ] 5.9 Step 5: payment choice (online / pay at pickup)
-- [ ] 5.10 Step 6: price breakdown, terms modal, accept checkbox
-- [ ] 5.11 `POST /api/bookings`: re-validate, atomic availability, price snapshot, terms version
-- [ ] 5.12 Capture IP (server-side), user agent, time zone, optional GPS + consent notice
-- [ ] 5.13 Booking activity log entries
-- [ ] 5.14 Success page with booking details + WhatsApp share link
-- [ ] 5.15 Confirmation emails to customer and admin
-- [ ] 5.16 Concurrency test: two bookings, same car/dates
+- [x] 5.1 `/book` multi-step shell with prefilled values and progress bar (done 2026-12-11)
+- [x] 5.2 Step 1: trip details incl. pickup/drop time and duration display (done 2026-12-11)
+- [x] 5.3 Step 2: name, phone, WhatsApp, email (done 2026-12-11)
+- [x] 5.4 R2 private bucket helper + presigned upload endpoint (done 2026-12-11)
+- [x] 5.5 Step 3: Aadhaar + licence upload (done 2026-12-11)
+- [x] 5.6 Step 3: live selfie capture (done 2026-12-11)
+- [x] 5.7 Email OTP send/verify (Resend, rate limited, expiry) (done 2026-12-11)
+- [x] 5.8 Step 4: admin-managed add-ons (done 2026-12-11)
+- [x] 5.9 Step 5: payment choice (online / pay at pickup) (done 2026-12-11)
+- [x] 5.10 Step 6: price breakdown, terms modal, accept checkbox (done 2026-12-11)
+- [x] 5.11 `POST /api/bookings`: re-validate, atomic availability, price snapshot, terms version (done 2026-12-11)
+- [x] 5.12 Capture IP (server-side), user agent, time zone, optional GPS + consent notice (done 2026-12-11)
+- [x] 5.13 Booking activity log entries (done 2026-12-11)
+  - [x] 5.14 Success page with booking details + WhatsApp share link (done 2026-12-11)
+  - [x] 5.15 Confirmation emails to customer and admin (done 2026-12-11)
+  - [x] 5.16 Concurrency test: two bookings, same car/dates (done 2026-12-11)
 
 ## PART 6 – Admin: Dashboard, Bookings, Customers
-- [ ] 6.1 Dashboard stat cards (live data)
-- [ ] 6.2 Monthly calendar with car filter and click-through
+- [x] 6.1 Dashboard stat cards (live data) (done 2026-12-11)
+- [x] 6.2 Monthly calendar with car filter and click-through (done 2026-12-11)
 - [ ] 6.3 Upcoming pickups/returns + recent bookings
 - [ ] 6.4 Booking list with search and filters
 - [ ] 6.5 Booking detail groups A–E (customer, booking, payment, technical, activity log)
@@ -165,9 +165,9 @@
 | 0 | Project Setup | Complete |
 | 1 | Database, Auth & Admin Setup | Complete |
 | 2 | Admin Shell, Cars & Locations | Complete |
-| 3 | Public Homepage | Not started |
+| 3 | Public Homepage | Complete |
 | 4 | Availability & Pricing Engine | Complete |
-| 5 | Customer Booking Flow | Not started |
+| 5 | Customer Booking Flow | Complete |
 | 6 | Admin: Dashboard, Bookings, Customers | Not started |
 | 7 | Pricing, Add-ons & Terms | Not started |
 | 8 | Website Content Management | Not started |
@@ -182,3 +182,5 @@
 ```
 Start PART N of TASKS.md. First read the docs listed for this Part in docs/11-IMPLEMENTATION-PLAN.md. Work task by task in order, running lint/typecheck/test after each, ticking [x] in TASKS.md as you finish each task. At the end update the Progress table, summarise changes, list anything I must test manually, and stop.
 ```
+# https://www.afriendingoa.com/
+nn

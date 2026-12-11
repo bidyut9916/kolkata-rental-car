@@ -73,11 +73,18 @@ const locationSeeds = [
   },
 ] as const;
 
+const addonSeeds = [
+  { id: "d8000000-0000-4000-8000-000000000001", key: "fastag-toll-pass", name: "FASTag Toll Pass", price: 200, description: "A prepaid toll pass for a smoother journey through supported toll plazas.", sortOrder: 1 },
+  { id: "d8000000-0000-4000-8000-000000000002", key: "child-safety-seat", name: "Child Safety Seat", price: 150, description: "A child seat for safer, more comfortable family travel.", sortOrder: 2 },
+  { id: "d8000000-0000-4000-8000-000000000003", key: "additional-driver-cover", name: "Additional Driver Cover", price: 300, description: "Add cover for one additional approved driver.", sortOrder: 3 },
+  { id: "d8000000-0000-4000-8000-000000000004", key: "full-tank-prepaid", name: "Full Tank Prepaid", price: 1000, description: "Prepay for a full tank of fuel before your trip.", sortOrder: 4 },
+] as const;
+
 try {
   const requiredTables = new Set(database.prepare(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('cars', 'locations')",
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('cars', 'locations', 'addons')",
   ).pluck().all() as string[]);
-  if (!requiredTables.has("cars") || !requiredTables.has("locations")) {
+  if (!requiredTables.has("cars") || !requiredTables.has("locations") || !requiredTables.has("addons")) {
     throw new Error("Local D1 migrations are missing. Run `pnpm db:migrate:local` before seeding.");
   }
 
@@ -93,9 +100,14 @@ try {
       id, name, address, lat, lng, maps_url, charge, is_free, image_url, is_active, sort_order
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 1, ?)
   `);
+  const insertAddon = database.prepare(`
+    INSERT OR IGNORE INTO addons (id, key, name, price, description, is_enabled, sort_order)
+    VALUES (?, ?, ?, ?, ?, 1, ?)
+  `);
 
   let insertedCars = 0;
   let insertedLocations = 0;
+  let insertedAddons = 0;
   const seed = database.transaction(() => {
     for (const car of carSeeds) {
       insertedCars += insertCar.run(
@@ -110,9 +122,14 @@ try {
         location.mapsUrl, location.charge, Number(location.isFree), location.sortOrder,
       ).changes;
     }
+    for (const addon of addonSeeds) {
+      insertedAddons += insertAddon.run(
+        addon.id, addon.key, addon.name, addon.price, addon.description, addon.sortOrder,
+      ).changes;
+    }
   });
   seed();
-  process.stdout.write(`Local development seed complete: ${insertedCars} cars and ${insertedLocations} locations added. Existing sample rows were left unchanged.\n`);
+  process.stdout.write(`Local development seed complete: ${insertedCars} cars, ${insertedLocations} locations, and ${insertedAddons} add-ons added. Existing sample rows were left unchanged.\n`);
 } finally {
   database.close();
 }
