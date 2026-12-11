@@ -98,10 +98,10 @@
 - [x] 6.5 Booking detail groups A–E (customer, booking, payment, technical, activity log) (done 2026-12-11)
 - [x] 6.6 Signed document viewing (audited) (done 2026-12-11)
 - [x] 6.7 Actions: approve, reject (with availability recheck) (done 2026-12-11)
-- [ ] 6.8 Actions: confirm payment, reschedule (recheck), cancel
-- [ ] 6.9 Download invoice (PDF)
-- [ ] 6.10 Resend email, WhatsApp details link
-- [ ] 6.11 Customer list, search, profile, history, documents
+- [x] 6.8 Actions: confirm payment, reschedule (recheck), cancel (done 2026-12-12)
+- [x] 6.9 Download invoice (PDF) (done 2026-12-12)
+- [x] 6.10 Resend email, WhatsApp details link (done 2026-12-12)
+- [x] 6.11 Customer list, search, profile, history, documents (done 2026-12-12)
 
 ## PART 7 – Pricing, Add-ons & Terms
 - [ ] 7.1 Pricing settings page

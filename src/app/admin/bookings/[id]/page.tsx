@@ -5,6 +5,8 @@ import { asc, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/lib/db/client";
 import { BookingDecisionActions } from "@/components/admin/booking-decision-actions";
+import { BookingEmailActions } from "@/components/admin/booking-email-actions";
+import { BookingManagementActions } from "@/components/admin/booking-management-actions";
 import { DocumentViewButton } from "@/components/admin/document-view-button";
 import {
   bookingActivity,
@@ -133,7 +135,20 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
   return <div className="mx-auto max-w-6xl space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link href="/admin/bookings" className="inline-flex min-h-11 items-center font-semibold text-accent">← Booking Management</Link>
-      <span className="rounded-full bg-bg-alt px-3 py-1.5 text-sm font-semibold">{titleCase(booking.status)}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <a href={`https://wa.me/${booking.customerWhatsapp.replace(/\D/g, "")}?${new URLSearchParams({ text: [
+          `Kolkata Car Rental booking ${booking.bookingRef}`,
+          `Hello ${booking.customerName}, here are your booking details:`,
+          `Car: ${booking.carName}`,
+          `Pick-up: ${formatDateTime(booking.startAt)} at ${booking.pickupName}, ${booking.pickupAddress}`,
+          `Return: ${formatDateTime(booking.endAt)} at ${booking.dropName}, ${booking.dropAddress}`,
+          `Total: ${money(booking.totalAmount)}`,
+          `Payment status: ${titleCase(booking.paymentStatus)}`,
+          `Booking status: ${titleCase(booking.status)}`,
+        ].join("\n") }).toString()}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold hover:bg-bg-alt">WhatsApp details</a>
+        <a href={`/api/admin/bookings/${encodeURIComponent(booking.id)}/invoice`} className="inline-flex min-h-11 items-center rounded-xl bg-btn px-4 text-sm font-semibold text-btn-text hover:opacity-90">Download invoice PDF</a>
+        <span className="rounded-full bg-bg-alt px-3 py-1.5 text-sm font-semibold">{titleCase(booking.status)}</span>
+      </div>
     </div>
     <header>
       <p className="text-sm font-semibold text-accent">Booking details</p>
@@ -142,6 +157,14 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
     </header>
 
     <BookingDecisionActions bookingId={booking.id} status={booking.status} />
+    <BookingManagementActions
+      bookingId={booking.id}
+      status={booking.status}
+      startAt={booking.startAt}
+      endAt={booking.endAt}
+      totalAmount={booking.totalAmount}
+      amountReceived={booking.amountReceived}
+    />
 
     <Section id="booking-customer" title="A. Customer" description="Contact and email verification details.">
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -153,6 +176,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
         <Field label="Customer confirmation email">{titleCase(booking.customerEmailStatus)}</Field>
         <Field label="Admin notification email">{titleCase(booking.adminEmailStatus)}</Field>
       </dl>
+      <BookingEmailActions bookingId={booking.id} />
       <div className="mt-5">
         <h3 className="text-sm font-bold">Identity documents</h3>
         {documents.length === 0 ? <p className="mt-2 text-sm text-text-muted">No documents are attached to this booking.</p> : <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
