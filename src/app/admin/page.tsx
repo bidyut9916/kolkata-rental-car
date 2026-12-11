@@ -2,9 +2,11 @@ import Link from "next/link";
 import { and, asc, count, desc, eq, gt, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { CalendarDays, CarFront, ChevronLeft, ChevronRight, ClipboardList, KeyRound, Timer } from "lucide-react";
 import { z } from "zod";
+import { StorageMetricsSummary } from "@/components/admin/storage-metrics-summary";
 import { db } from "@/lib/db/client";
-import { bookingStops, bookings, cars, customers, locations, pricingSettings, serviceBlocks } from "@/lib/db/app-schema";
+import { bookingStops, bookings, cars, customers, locations, pricingSettings, serviceBlocks, storageSnapshots } from "@/lib/db/app-schema";
 import { checkCarAvailability } from "@/lib/availability";
+import { env } from "@/lib/env";
 
 type AdminDashboardProps = {
   searchParams: Promise<{ month?: string | string[]; carId?: string | string[] }>;
@@ -164,6 +166,19 @@ export default async function AdminHomePage({ searchParams }: AdminDashboardProp
       .orderBy(desc(bookings.createdAt)).limit(6),
   ]);
 
+  const storageSnapshotsByService = await Promise.all((["r2", "d1", "blob"] as const).map(async (service) => {
+    const [snapshot] = await db.select({
+      service: storageSnapshots.service,
+      usedBytes: storageSnapshots.usedBytes,
+      limitBytes: storageSnapshots.limitBytes,
+      objectCount: storageSnapshots.objectCount,
+      checkedAt: storageSnapshots.checkedAt,
+    }).from(storageSnapshots).where(eq(storageSnapshots.service, service))
+      .orderBy(desc(storageSnapshots.checkedAt)).limit(1);
+    return snapshot ?? null;
+  }));
+  const dashboardStorageSnapshots = storageSnapshotsByService.filter((snapshot) => snapshot !== null);
+
   const requestedCarId = typeof params.carId === "string" ? params.carId : "all";
   const selectedCarId = requestedCarId === "all" || allCars.some((car) => car.id === requestedCarId) ? requestedCarId : "all";
   const shownCarIds = new Set(selectedCarId === "all" ? allCars.map((car) => car.id) : [selectedCarId]);
@@ -232,6 +247,8 @@ export default async function AdminHomePage({ searchParams }: AdminDashboardProp
           </article>
         ))}
       </section>
+
+      <StorageMetricsSummary snapshots={dashboardStorageSnapshots} warningPercent={env.STORAGE_WARN_PERCENT} compact />
 
       <section aria-labelledby="booking-calendar-title" className="rounded-2xl border border-border bg-bg p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

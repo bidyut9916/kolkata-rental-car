@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireAdminApiSession } from "@/lib/auth/admin-guard";
 import { recordAdminAuditEvent } from "@/lib/auth/audit-log";
 import { db, runD1AtomicBatch, type D1BatchStatement } from "@/lib/db/client";
+import { sendBookingStatusUpdate } from "@/lib/email/send-booking-status-update";
 import { bookingAddons, bookings, cars, locations, pricingSettings } from "@/lib/db/app-schema";
 import { calculatePrice } from "@/lib/pricing";
 
@@ -195,6 +196,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     } catch {
       console.error("Admin booking audit event failed", { bookingRef: booking.bookingRef, action: input.action });
     }
+    const statusEmail = input.action === "reschedule"
+      ? {
+        status: "rescheduled",
+        message: `Your booking dates have been updated to ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(input.startAt)} through ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(input.endAt)}.`,
+      }
+      : input.action === "cancel"
+        ? { status: "cancelled", message: `Your booking was cancelled. Reason: ${input.reason}` }
+        : { status: "payment confirmed", message: "Your payment has been marked as received." };
+    await sendBookingStatusUpdate({ bookingId: id, ...statusEmail });
     return json({ bookingId: id, status: successStatus });
   } catch (error) {
     if (error instanceof RangeError) return json({ error: error.message }, 422);

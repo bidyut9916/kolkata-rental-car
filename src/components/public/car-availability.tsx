@@ -7,6 +7,7 @@ type Status = "checking" | "available" | "unavailable" | "error";
 
 export function CarAvailability({ carId, carName, startAt, endAt }: Props) {
   const [status, setStatus] = useState<Status>("checking");
+  const [availableAfterDays, setAvailableAfterDays] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -14,15 +15,18 @@ export function CarAvailability({ carId, carName, startAt, endAt }: Props) {
     fetch(`/api/availability?${params.toString()}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Availability request failed");
-        return response.json() as Promise<{ isAvailable: boolean }>;
+        return response.json() as Promise<{ isAvailable: boolean; availableAfterDays?: number }>;
       })
-      .then((result) => setStatus(result.isAvailable ? "available" : "unavailable"))
+      .then((result) => {
+        setStatus(result.isAvailable ? "available" : "unavailable");
+        setAvailableAfterDays(Number.isSafeInteger(result.availableAfterDays) && result.availableAfterDays! > 0 ? result.availableAfterDays! : null);
+      })
       .catch(() => { if (!controller.signal.aborted) setStatus("error"); });
     return () => controller.abort();
   }, [carId, startAt, endAt]);
 
   const label = status === "available" ? "Available tomorrow"
-    : status === "unavailable" ? "Unavailable tomorrow"
+    : status === "unavailable" ? availableAfterDays == null ? "Unavailable tomorrow" : `Available after ${availableAfterDays} ${availableAfterDays === 1 ? "day" : "days"}`
       : status === "error" ? "Check dates" : "Checking tomorrow";
 
   return (

@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApiSession } from "@/lib/auth/admin-guard";
 import { recordAdminAuditEvent } from "@/lib/auth/audit-log";
+import { sendBookingStatusUpdate } from "@/lib/email/send-booking-status-update";
 import { db, runD1AtomicBatch, type D1BatchStatement } from "@/lib/db/client";
 import { bookings, pricingSettings } from "@/lib/db/app-schema";
 
@@ -145,6 +146,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     } catch {
       console.error("Admin booking audit event failed", { bookingRef: booking.bookingRef, action: input.action });
     }
+    await sendBookingStatusUpdate({
+      bookingId: booking.id,
+      status: input.action === "approve" ? "confirmed" : "rejected",
+      message: input.action === "approve"
+        ? "Your booking request has been approved. Please contact us if you need help with your trip."
+        : `Your booking request could not be accepted. Reason: ${input.reason}`,
+    });
     return NextResponse.json({ bookingId: booking.id, status: input.action === "approve" ? "confirmed" : "rejected" }, { headers: noStoreHeaders });
   } catch {
     return NextResponse.json({ error: "Unable to update the booking right now." }, { status: 503, headers: noStoreHeaders });

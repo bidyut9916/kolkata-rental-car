@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { verificationCodeEmail } from "@/lib/email/templates";
 import { z } from "zod";
 import { consumeAuthRateLimit } from "@/lib/auth/rate-limit-storage";
 import { db } from "@/lib/db/client";
@@ -116,12 +117,13 @@ export async function POST(request: Request) {
     let emailSent = false;
     try {
       const resend = new Resend(env.RESEND_API_KEY);
+      const emailContent = verificationCodeEmail({ code, purpose: "booking" });
       const { error } = await resend.emails.send({
         from: env.EMAIL_FROM,
         to: [email],
-        subject: "Your Kolkata Car Rental verification code",
-        text: `Your email verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
-        html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#121212"><h1 style="font-size:20px">Verify your email</h1><p>Enter this code to continue your booking:</p><p style="font-size:30px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p></div>`,
+        subject: emailContent.subject,
+        text: emailContent.text,
+        html: emailContent.html,
       });
       emailSent = !error;
     } catch {

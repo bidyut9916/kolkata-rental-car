@@ -33,6 +33,7 @@ type Props = {
   locations: LocationOption[];
   addons: AddonOption[];
   currentTerms: CurrentBookingTerms;
+  bookingStopNotice: { startAt: number; endAt: number; reason: string } | null;
   minRentalHours: number;
   minDate: string;
 };
@@ -65,7 +66,7 @@ function responseError(payload: unknown, fallback: string) {
   return fallback;
 }
 
-export function BookingWizardShell({ initialTrip, cars, locations, addons, currentTerms, minRentalHours, minDate }: Props) {
+export function BookingWizardShell({ initialTrip, cars, locations, addons, currentTerms, bookingStopNotice, minRentalHours, minDate }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [carId, setCarId] = useState(initialTrip.carId);
@@ -257,6 +258,10 @@ export function BookingWizardShell({ initialTrip, cars, locations, addons, curre
 
   async function submitBooking() {
     setBookingSubmissionError("");
+    if (bookingStopNotice) {
+      setBookingSubmissionError(`New bookings are paused until ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(bookingStopNotice.endAt)}. ${bookingStopNotice.reason}`);
+      return;
+    }
     if (!priceQuote || !paymentMethod || !acceptedTermsVersionId || !currentTerms || acceptedTermsVersionId !== currentTerms.id) {
       setBookingSubmissionError("Choose a payment method and accept the current booking terms before submitting.");
       return;
@@ -341,6 +346,8 @@ export function BookingWizardShell({ initialTrip, cars, locations, addons, curre
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Book your car</h1>
           <p className="mt-2 text-base leading-7 text-text-muted">Enter your trip details to get started.</p>
         </header>
+
+        {bookingStopNotice && <p role="alert" className="mt-5 rounded-xl border border-accent bg-bg-alt p-4 text-sm leading-6 text-accent">New bookings are paused until {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(bookingStopNotice.endAt)}. {bookingStopNotice.reason}</p>}
 
         <section className="mt-7 rounded-2xl border border-border bg-bg p-4 shadow-sm sm:p-6" aria-label="Booking progress">
           <div className="flex items-center justify-between gap-3 text-sm">
@@ -556,6 +563,7 @@ export function BookingWizardShell({ initialTrip, cars, locations, addons, curre
           <BookingReviewStep
             quote={priceQuote}
             terms={currentTerms}
+            bookingStopped={Boolean(bookingStopNotice)}
             acceptedTermsVersionId={acceptedTermsVersionId}
             onAcceptTerms={setAcceptedTermsVersionId}
             paymentMethod={paymentMethod}

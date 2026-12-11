@@ -50,6 +50,40 @@ describe("availability intervals", () => {
     ).toEqual({ isAvailable: false, reason: "booking_stop" });
   });
 
+  it("blocks an active service block when rental dates overlap", () => {
+    expect(checkCarAvailability({
+      ...baseInput,
+      serviceBlocks: [{ startAt: 90_000, endAt: 150_000, status: "active" }],
+    })).toEqual({ isAvailable: false, reason: "service_block" });
+  });
+
+  it("treats service periods as half-open intervals at both boundaries", () => {
+    expect(checkCarAvailability({
+      ...baseInput,
+      requested: { startAt: 200_000, endAt: 250_000 },
+      serviceBlocks: [{ startAt: 150_000, endAt: 200_000, status: "active" }],
+    })).toEqual({ isAvailable: true });
+    expect(checkCarAvailability({
+      ...baseInput,
+      requested: { startAt: 50_000, endAt: 100_000 },
+      serviceBlocks: [{ startAt: 100_000, endAt: 150_000, status: "scheduled" }],
+    })).toEqual({ isAvailable: true });
+  });
+
+  it("uses an early end as the effective end of an active service period", () => {
+    const serviceBlock = { startAt: 50_000, endAt: 250_000, endedEarlyAt: 90_000, status: "active" as const };
+    expect(checkCarAvailability({
+      ...baseInput,
+      requested: { startAt: 90_000, endAt: 120_000 },
+      serviceBlocks: [serviceBlock],
+    })).toEqual({ isAvailable: true });
+    expect(checkCarAvailability({
+      ...baseInput,
+      requested: { startAt: 80_000, endAt: 100_000 },
+      serviceBlocks: [serviceBlock],
+    })).toEqual({ isAvailable: false, reason: "service_block" });
+  });
+
   it("does not block for an inactive service block or inactive car stop", () => {
     expect(
       checkCarAvailability({

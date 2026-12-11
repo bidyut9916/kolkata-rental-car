@@ -10,11 +10,12 @@ type Props = {
   locations: BookingOption[];
   cars: BookingOption[];
   minDate: string;
+  bookingStopNotice: { endAt: number; reason: string } | null;
 };
 
 const initialState: BookingSearchState = { error: "", fieldErrors: {} };
 
-export function BookingWidget({ locations, cars, minDate }: Props) {
+export function BookingWidget({ locations, cars, minDate, bookingStopNotice }: Props) {
   const [state, action, pending] = useActionState(submitBookingSearch, initialState);
   const [locationId, setLocationId] = useState("");
   const [carId, setCarId] = useState("");
@@ -78,6 +79,10 @@ export function BookingWidget({ locations, cars, minDate }: Props) {
     <form id="booking-widget" action={action} autoComplete="off" className="rounded-3xl border border-btn-text/80 bg-bg/65 p-4 shadow-xl backdrop-blur-xl sm:p-5">
       <h2 className="sr-only">Plan your trip</h2>
 
+      {bookingStopNotice && <p role="alert" className="mb-3 rounded-xl border border-accent bg-bg px-3 py-2 text-sm leading-5 text-accent">
+        New bookings are paused until {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(bookingStopNotice.endAt)}. {bookingStopNotice.reason}
+      </p>}
+
       {state.error && <p role="alert" className="mb-3 rounded-xl border border-accent bg-bg px-3 py-2 text-sm text-accent">{state.error}</p>}
 
       <div className="space-y-3">
@@ -106,8 +111,8 @@ export function BookingWidget({ locations, cars, minDate }: Props) {
             <BookingSelect id="booking-car" name="carId" labelId="booking-car-label" options={carOptions} value={carId} onChange={setCarId} placeholder="Not sure yet" icon={CarOptionIcon} placement="top" invalid={Boolean(errorFor("carId"))} describedBy={errorFor("carId") ? "booking-car-error" : undefined} />
             {errorFor("carId") && <p id="booking-car-error" className="mt-1 text-sm text-accent">{errorFor("carId")}</p>}
           </div>
-          <button type="submit" disabled={pending || locations.length === 0 || checkingAvailability || selectedCarUnavailable || noCarsAvailable} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-2 text-sm font-bold text-btn-text transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4">
-            {pending ? "Checking…" : "Get a quote"}
+          <button type="submit" disabled={Boolean(bookingStopNotice) || pending || locations.length === 0 || checkingAvailability || selectedCarUnavailable || noCarsAvailable} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-2 text-sm font-bold text-btn-text transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4">
+            {pending ? "Checking…" : bookingStopNotice ? "Bookings paused" : "Get a quote"}
           </button>
         </div>
       </div>

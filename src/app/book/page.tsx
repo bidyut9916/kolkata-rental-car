@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { BookingWizardShell } from "@/components/public/booking-wizard-shell";
 import { db } from "@/lib/db/client";
-import { addons, cars, locations, pricingSettings, termsVersions } from "@/lib/db/schema";
+import { addons, bookingStops, cars, locations, pricingSettings, termsVersions } from "@/lib/db/schema";
 
 export const metadata: Metadata = {
   title: "Book a car",
@@ -53,7 +53,7 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
     ? requestedDropDate.data
     : "";
 
-  const [availableCars, availableLocations, pricing, currentTerms] = await Promise.all([
+  const [availableCars, availableLocations, pricing, currentTerms, activeStops] = await Promise.all([
     db.select({ id: cars.id, name: cars.name, dailyRate: cars.dailyRate }).from(cars)
       .where(and(eq(cars.isActive, true), eq(cars.isArchived, false)))
       .orderBy(asc(cars.displayOrder), asc(cars.name)),
@@ -63,7 +63,11 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
     db.select({ minRentalHours: pricingSettings.minRentalHours }).from(pricingSettings).limit(1).then((rows) => rows[0]),
     db.select({ id: termsVersions.id, versionNo: termsVersions.versionNo, content: termsVersions.contentJson })
       .from(termsVersions).where(eq(termsVersions.isCurrent, true)).limit(1).then((rows) => rows[0] ?? null),
+    db.select({ startAt: bookingStops.startAt, endAt: bookingStops.endAt, reason: bookingStops.reason })
+      .from(bookingStops).where(eq(bookingStops.isActive, true)),
   ]);
+  const now = new Date().getTime();
+  const bookingStopNotice = activeStops.find((stop) => now >= stop.startAt && now < stop.endAt) ?? null;
   const availableAddons = await db.select({ id: addons.id, name: addons.name, description: addons.description, price: addons.price })
     .from(addons).where(eq(addons.isEnabled, true)).orderBy(asc(addons.sortOrder), asc(addons.name));
 
@@ -88,6 +92,7 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
       locations={availableLocations}
       addons={availableAddons}
       currentTerms={currentTerms}
+      bookingStopNotice={bookingStopNotice}
       minRentalHours={pricing?.minRentalHours ?? 24}
       minDate={kolkataTomorrow()}
     />

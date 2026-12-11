@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { BookOpen, CarFront, ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard, Mail, MapPin, Menu, Package, Settings2, ShieldCheck, Tags, Users, X } from "lucide-react";
+import { Ban, BookOpen, CarFront, ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard, Mail, MapPin, Menu, Package, Settings2, ShieldCheck, Tags, Users, X } from "lucide-react";
 import { logoutAdmin } from "@/app/admin/actions";
 
 const sections = [
@@ -12,6 +12,7 @@ const sections = [
   { label: "Customer Management", href: "/admin/customers", icon: Users },
   { label: "Car Management", href: "/admin/cars", icon: CarFront },
   { label: "Pickup Location Management", href: "/admin/locations", icon: MapPin },
+  { label: "Stop All Bookings", href: "/admin/stop-bookings", icon: Ban },
   { label: "Pricing, Add-ons & Terms", href: "/admin/pricing", icon: Tags },
   { label: "Website Content Management", href: "/admin/content/reviews", icon: BookOpen },
   { label: "Email Management", href: "/admin/email", icon: Mail },

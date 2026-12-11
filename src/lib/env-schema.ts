@@ -32,6 +32,7 @@ export const serverEnvSchema = z.object({
   RAZORPAY_KEY_SECRET: optionalString,
   RAZORPAY_WEBHOOK_SECRET: optionalString,
   STORAGE_WARN_PERCENT: z.coerce.number().int().min(1).max(100).default(75),
+  CUSTOMER_RETENTION_MONTHS: z.coerce.number().int().min(12).max(24).default(24),
   R2_FREE_LIMIT_GB: optionalPositiveNumber,
   D1_FREE_LIMIT_GB: optionalPositiveNumber,
   BLOB_LIMIT_GB: optionalPositiveNumber,

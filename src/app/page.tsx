@@ -66,8 +66,10 @@ export default function Home() {
 
 async function HomepageContent() {
   const content = await getHomepageContent();
-  const { activeLocations, activeCars, reviewEntries, reviewSettings, handovers, handoverSectionEnabled, famousSpots, famousSpotsEnabled, heroContent, howItWorks, contactSettings } = content;
+  const { activeLocations, activeCars, reviewEntries, reviewSettings, handovers, handoverSectionEnabled, famousSpots, famousSpotsEnabled, heroContent, howItWorks, activeBookingStops, contactSettings } = content;
   await connection();
+  const now = new Date().getTime();
+  const currentBookingStop = activeBookingStops.find((stop) => now >= stop.startAt && now < stop.endAt) ?? null;
   const tomorrowWindow = kolkataDateWindow(kolkataTomorrow());
   const computedRating = reviewEntries.length ? reviewEntries.reduce((sum, review) => sum + review.rating, 0) / reviewEntries.length : 0;
   const averageRating = reviewSettings?.mode === "manual" ? reviewSettings.avgRating : computedRating;
@@ -121,7 +123,7 @@ async function HomepageContent() {
             <p className="mt-2 max-w-lg text-sm leading-6 text-text-muted sm:text-base">{heroContent.paragraph}</p>
           </div>
           <div className="w-full lg:pointer-events-auto lg:w-[27rem] lg:max-h-full lg:overflow-y-auto">
-            <BookingWidget locations={activeLocations} cars={activeCars} minDate={kolkataTomorrow()} />
+            <BookingWidget locations={activeLocations} cars={activeCars} minDate={kolkataTomorrow()} bookingStopNotice={currentBookingStop} />
           </div>
         </div>
       </section>

@@ -4,16 +4,8 @@ import { Resend } from "resend";
 import { db } from "@/lib/db/client";
 import { bookings, cars, customers, locations } from "@/lib/db/schema";
 import { env } from "@/lib/env";
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character] ?? character);
-}
+import { getAdminNotificationEmail } from "@/lib/email/notification-settings";
+import { adminBookingNotificationEmail, customerBookingConfirmationEmail } from "@/lib/email/templates";
 
 function formatDateTime(timestamp: number) {
   return new Intl.DateTimeFormat("en-IN", {
@@ -71,12 +63,15 @@ export async function sendBookingConfirmationEmails(
     `Booking status: ${booking.status.replaceAll("_", " ")}`,
     `Terms version accepted: ${booking.termsVersionId}`,
   ];
-  const text = `Hello ${booking.customerName},\n\nWe received your booking request.\n\n${details.join("\n")}\n\nThe owner will review your request and contact you about next steps.`;
-  const htmlDetails = details.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
-  const html = `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#121212"><h1 style="font-size:22px">Booking request received</h1><p>Hello ${escapeHtml(booking.customerName)},</p><p>We received your Kolkata Car Rental booking request.</p><ul>${htmlDetails}</ul><p>The owner will review your request and contact you about next steps.</p></div>`;
+  const customerTemplate = customerBookingConfirmationEmail({ customerName: booking.customerName, bookingRef: booking.bookingRef, details });
+  const adminTemplate = adminBookingNotificationEmail({ customerName: booking.customerName, customerEmail: booking.customerEmail, bookingRef: booking.bookingRef, details });
 
   const shouldSendCustomer = (recipient === "customer" || recipient === "both") && (force || booking.customerEmailStatus !== "sent");
   const shouldSendAdmin = (recipient === "admin" || recipient === "both") && (force || booking.adminEmailStatus !== "sent");
+  let adminEmail: string | null = null;
+  if (shouldSendAdmin) {
+    try { adminEmail = await getAdminNotificationEmail(); } catch { adminEmail = null; }
+  }
   let customerEmailStatus = booking.customerEmailStatus;
   let adminEmailStatus = booking.adminEmailStatus;
 
@@ -90,9 +85,9 @@ export async function sendBookingConfirmationEmails(
       const { error } = await resend.emails.send({
         from: emailFrom,
         to: [booking.customerEmail],
-        subject: `Booking received: ${booking.bookingRef}`,
-        text,
-        html,
+        subject: customerTemplate.subject,
+        text: customerTemplate.text,
+        html: customerTemplate.html,
       });
       if (error) throw new Error("Resend rejected the customer email");
       await db.update(bookings).set({ customerEmailStatus: "sent" }).where(eq(bookings.bookingRef, bookingRef));
@@ -104,19 +99,19 @@ export async function sendBookingConfirmationEmails(
     }
   }
 
-  if (shouldSendAdmin && !env.ADMIN_NOTIFY_EMAIL) {
+  if (shouldSendAdmin && !adminEmail) {
     await db.update(bookings).set({ adminEmailStatus: "failed" }).where(eq(bookings.bookingRef, bookingRef));
     adminEmailStatus = "failed";
     console.error("Booking confirmation email delivery failed", { bookingRef, recipientType: "admin", reason: "admin_email_not_configured" });
-  } else if (shouldSendAdmin && env.ADMIN_NOTIFY_EMAIL && resendApiKey && emailFrom) {
+  } else if (shouldSendAdmin && adminEmail && resendApiKey && emailFrom) {
     try {
       const resend = new Resend(resendApiKey);
       const { error } = await resend.emails.send({
         from: emailFrom,
-        to: [env.ADMIN_NOTIFY_EMAIL],
-        subject: `New booking request: ${booking.bookingRef}`,
-        text: `A new booking request was received.\n\nCustomer: ${booking.customerName}\nCustomer email: ${booking.customerEmail}\n\n${details.join("\n")}`,
-        html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#121212"><h1 style="font-size:22px">New booking request</h1><p>Customer: ${escapeHtml(booking.customerName)} (${escapeHtml(booking.customerEmail)})</p><ul>${htmlDetails}</ul></div>`,
+        to: [adminEmail],
+        subject: adminTemplate.subject,
+        text: adminTemplate.text,
+        html: adminTemplate.html,
       });
       if (error) throw new Error("Resend rejected the admin email");
       await db.update(bookings).set({ adminEmailStatus: "sent" }).where(eq(bookings.bookingRef, bookingRef));
@@ -126,7 +121,7 @@ export async function sendBookingConfirmationEmails(
       adminEmailStatus = "failed";
       console.error("Booking confirmation email delivery failed", { bookingRef, recipientType: "admin" });
     }
-  } else if (shouldSendAdmin && env.ADMIN_NOTIFY_EMAIL && (!resendApiKey || !emailFrom)) {
+  } else if (shouldSendAdmin && adminEmail && (!resendApiKey || !emailFrom)) {
     await db.update(bookings).set({ adminEmailStatus: "failed" }).where(eq(bookings.bookingRef, bookingRef));
     adminEmailStatus = "failed";
   }

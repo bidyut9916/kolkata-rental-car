@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "@/lib/env";
 import {
@@ -156,4 +156,20 @@ export async function verifyCustomerDocumentUpload(input: {
     mime: detectedType,
     sizeBytes: head.ContentLength!,
   };
+}
+
+export async function deleteCustomerDocumentObject(objectKey: string) {
+  const ownedDocumentKey = /^booking-sessions\/[0-9a-f-]{36}\/[0-9a-f-]{36}_(aadhaar_front|aadhaar_back|licence_front|licence_back|selfie)\.(jpg|png|webp|pdf)$/i;
+  if (!ownedDocumentKey.test(objectKey)) throw new RangeError("The object key is not a customer document managed by this site.");
+  const client = getS3Client();
+  await client.send(new DeleteObjectCommand({ Bucket: env.R2_BUCKET, Key: objectKey }));
+  try {
+    await client.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: objectKey }));
+    throw new Error("The customer document still exists after deletion.");
+  } catch (error) {
+    const statusCode = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    const errorName = (error as { name?: string }).name;
+    if (statusCode === 404 || errorName === "NotFound" || errorName === "NoSuchKey") return;
+    throw error;
+  }
 }

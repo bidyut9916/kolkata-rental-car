@@ -120,22 +120,22 @@
 - [x] 8.6 Cache revalidation after every content save (done 2026-12-12)
 
 ## PART 9 – No-Service & Booking Stop
-- [ ] 9.1 Stop-all-bookings (dates, reason, public notice)
-- [ ] 9.2 Per-car service scheduling (start, completion, reason, message)
-- [ ] 9.3 End service early, change completion date, list cars in service
-- [ ] 9.4 Customer-facing "Available after N days"
-- [ ] 9.5 Cron to end expired service blocks
-- [ ] 9.6 Integrate with availability engine + tests
+- [x] 9.1 Stop-all-bookings (dates, reason, public notice) (done 2026-12-12)
+- [x] 9.2 Per-car service scheduling (start, completion, reason, message) (done 2026-12-12)
+- [x] 9.3 End service early, change completion date, list cars in service (done 2026-12-12)
+- [x] 9.4 Customer-facing "Available after N days" (done 2026-12-12)
+- [x] 9.5 Cron to end expired service blocks (done 2026-12-12)
+- [x] 9.6 Integrate with availability engine + tests (done 2026-12-12)
 
 ## PART 10 – Email & Storage Management
-- [ ] 10.1 Notification email change with verification + test email
-- [ ] 10.2 Email templates (OTP, customer, admin, status updates, storage, security)
-- [ ] 10.3 R2 / D1 / Blob metrics collectors
-- [ ] 10.4 Storage page + dashboard widgets
-- [ ] 10.5 Cron: snapshots + warning email at threshold (default 75%)
-- [ ] 10.6 Cleanup options (10, 20, 20%, 30%) with eligibility rules
-- [ ] 10.7 Cleanup preview (customers, history, files, space, exclusions)
-- [ ] 10.8 Confirmed cleanup execution (R2 first, verify, then D1, audit log)
+- [x] 10.1 Notification email change with verification + test email (done 2026-12-12)
+- [x] 10.2 Email templates (OTP, customer, admin, status updates, storage, security) (done 2026-12-12)
+- [x] 10.3 R2 / D1 / Blob metrics collectors (done 2026-12-12)
+- [x] 10.4 Storage page + dashboard widgets (done 2026-12-12)
+- [x] 10.5 Cron: snapshots + warning email at threshold (default 75%) (done 2026-12-12)
+- [x] 10.6 Cleanup options (10, 20, 20%, 30%) with eligibility rules (done 2026-12-12)
+- [x] 10.7 Cleanup preview (customers, history, files, space, exclusions) (done 2026-12-12)
+- [x] 10.8 Confirmed cleanup execution (R2 first, verify, then D1, audit log) (done 2026-12-12)
 
 ## PART 11 – Online Payments
 > **Before starting Part 11:** The payment system integration is expected to change. Ask the owner to confirm what will change in the payment system before beginning task 11.1.
@@ -171,8 +171,8 @@
 | 6 | Admin: Dashboard, Bookings, Customers | Complete |
 | 7 | Pricing, Add-ons & Terms | Complete |
 | 8 | Website Content Management | Complete |
-| 9 | No-Service & Booking Stop | Not started |
-| 10 | Email & Storage Management | Not started |
+| 9 | No-Service & Booking Stop | Complete |
+| 10 | Email & Storage Management | Complete |
 | 11 | Online Payments | Not started |
 | 12 | Hardening & Launch | Not started |
 

@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db/client";
-import { carImages, cars, handoverPhotos, locations, reviewSummary, reviews, siteSettings, spots } from "@/lib/db/schema";
+import { bookingStops, carImages, cars, handoverPhotos, locations, reviewSummary, reviews, siteSettings, spots } from "@/lib/db/schema";
 
 export const PUBLIC_CONTENT_TAG = "homepage-content";
 export const PUBLIC_CARS_TAG = "public-cars";
@@ -11,7 +11,7 @@ export async function getHomepageContent() {
   cacheLife("hours");
   cacheTag(PUBLIC_CONTENT_TAG, PUBLIC_CARS_TAG, "public-locations", "public-reviews", "public-handovers", "public-spots", "public-settings");
 
-  const [activeLocations, activeCars, reviewEntries, reviewSummaries, handovers, famousSpots, contactSettings] = await Promise.all([
+  const [activeLocations, activeCars, reviewEntries, reviewSummaries, handovers, famousSpots, activeBookingStops, contactSettings] = await Promise.all([
     db.select({
       id: locations.id, name: locations.name, address: locations.address,
       imageUrl: locations.imageUrl, isFree: locations.isFree, charge: locations.charge, mapsUrl: locations.mapsUrl,
@@ -38,6 +38,8 @@ export async function getHomepageContent() {
       id: spots.id, name: spots.name, imageUrl: spots.imageUrl, description: spots.description,
       fromLabel: spots.fromLabel, toLabel: spots.toLabel, distanceKm: spots.distanceKm, mapsUrl: spots.mapsUrl,
     }).from(spots).where(eq(spots.isEnabled, true)).orderBy(asc(spots.sortOrder), asc(spots.name)),
+    db.select({ startAt: bookingStops.startAt, endAt: bookingStops.endAt, reason: bookingStops.reason })
+      .from(bookingStops).where(eq(bookingStops.isActive, true)).orderBy(asc(bookingStops.startAt)),
     db.select({ key: siteSettings.key, valueJson: siteSettings.valueJson }).from(siteSettings)
       .where(inArray(siteSettings.key, ["ceo_call_number", "ceo_whatsapp_number", "final_cta_heading", "final_cta_paragraph", "call_cta_label", "whatsapp_cta_label", "book_cta_label", "book_cta_href", "footer_description", "facebook_url", "instagram_url", "youtube_url", "handovers_enabled", "spots_enabled", "hero_image_url", "hero_heading", "hero_paragraph", "how_it_works_heading", "how_it_works_paragraph", "how_it_works_step_1", "how_it_works_step_2", "how_it_works_step_3", "how_it_works_step_4"])),
   ]);
@@ -73,6 +75,7 @@ export async function getHomepageContent() {
     handoverSectionEnabled: typeof handoverSectionSetting === "boolean" ? handoverSectionSetting : true,
     famousSpots,
     famousSpotsEnabled: typeof spotsSectionSetting === "boolean" ? spotsSectionSetting : true,
+    activeBookingStops,
     heroContent: {
       imageUrl: readText("hero_image_url", "/images/Kolkata_-City-of-Joy-Collage.webp"),
       heading: readText("hero_heading", "Rent a car in Kolkata"),

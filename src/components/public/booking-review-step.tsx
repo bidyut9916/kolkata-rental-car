@@ -18,6 +18,7 @@ export type BookingGpsCapture =
 type Props = {
   quote: PriceCalculation | null;
   terms: CurrentBookingTerms;
+  bookingStopped: boolean;
   acceptedTermsVersionId: string | null;
   onAcceptTerms: (versionId: string | null) => void;
   paymentMethod: "online" | "pay_at_pickup" | null;
@@ -97,6 +98,7 @@ function PriceLine({ label, amount }: { label: string; amount: number }) {
 export function BookingReviewStep({
   quote,
   terms,
+  bookingStopped,
   acceptedTermsVersionId,
   onAcceptTerms,
   paymentMethod,
@@ -206,7 +208,7 @@ export function BookingReviewStep({
         <button
           type="button"
           onClick={onSubmit}
-          disabled={submitting || !quote || !termsAccepted || !termsAvailable || !paymentMethod}
+          disabled={bookingStopped || submitting || !quote || !termsAccepted || !termsAvailable || !paymentMethod}
           className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-btn-text hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {submitting ? "Submitting booking…" : "Submit booking"}

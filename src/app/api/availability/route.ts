@@ -106,7 +106,16 @@ export async function GET(request: Request) {
       bookingStops: stops,
     });
 
-    return NextResponse.json({ carId, ...result }, { headers: noStoreHeaders });
+    const serviceBlockEnd = result.isAvailable || result.reason !== "service_block"
+      ? null
+      : blocks.reduce<number | null>((latestEnd, block) => {
+        const effectiveEnd = block.endedEarlyAt == null ? block.endAt : Math.min(block.endAt, block.endedEarlyAt);
+        if ((block.status !== "active" && block.status !== "scheduled") || block.startAt > now || effectiveEnd <= now) return latestEnd;
+        return latestEnd == null ? effectiveEnd : Math.max(latestEnd, effectiveEnd);
+      }, null);
+    const availableAfterDays = serviceBlockEnd == null ? null : Math.max(1, Math.ceil((serviceBlockEnd - now) / 86_400_000));
+
+    return NextResponse.json({ carId, ...result, ...(availableAfterDays == null ? {} : { availableAfterDays }) }, { headers: noStoreHeaders });
   } catch {
     return NextResponse.json(
       { error: "Unable to check availability right now." },
