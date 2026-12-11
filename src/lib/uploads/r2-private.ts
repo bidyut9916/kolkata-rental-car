@@ -104,6 +104,22 @@ export async function createCustomerDocumentUpload(input: {
   };
 }
 
+export async function createCustomerDocumentViewUrl(input: {
+  objectKey: string;
+  contentType: CustomerDocumentContentType;
+}) {
+  const command = new GetObjectCommand({
+    Bucket: env.R2_BUCKET,
+    Key: input.objectKey,
+    ResponseContentType: input.contentType,
+    ResponseContentDisposition: "inline",
+    ResponseCacheControl: "private, no-store, max-age=0",
+  });
+  const expiresIn = 120;
+  const url = await getSignedUrl(getS3Client(), command, { expiresIn });
+  return { url, expiresIn };
+}
+
 export async function verifyCustomerDocumentUpload(input: {
   sessionId: string;
   documentType: CustomerDocumentType;

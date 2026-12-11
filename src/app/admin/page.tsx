@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { and, count, eq, gt, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { CalendarDays, CarFront, ChevronLeft, ChevronRight, ClipboardList, KeyRound, Timer } from "lucide-react";
 import { z } from "zod";
 import { db } from "@/lib/db/client";
-import { bookingStops, bookings, cars, pricingSettings, serviceBlocks } from "@/lib/db/app-schema";
+import { bookingStops, bookings, cars, customers, locations, pricingSettings, serviceBlocks } from "@/lib/db/app-schema";
 import { checkCarAvailability } from "@/lib/availability";
-
-export const dynamic = "force-dynamic";
 
 type AdminDashboardProps = {
   searchParams: Promise<{ month?: string | string[]; carId?: string | string[] }>;
@@ -14,6 +12,18 @@ type AdminDashboardProps = {
 
 const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const blockingBookingStatuses = ["pending", "awaiting_verification", "awaiting_payment", "confirmed", "vehicle_handed_over", "ongoing"] as const;
+
+function formatDateTime(timestamp: number) {
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(timestamp);
+}
+
+function bookingStatusLabel(status: string) {
+  return status.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
 function monthParts(value: string) {
   const [year, month] = value.split("-").map(Number);
@@ -65,6 +75,9 @@ export default async function AdminHomePage({ searchParams }: AdminDashboardProp
     allCars,
     calendarBookings,
     calendarServiceBlocks,
+    upcomingPickups,
+    upcomingReturns,
+    recentBookings,
   ] = await Promise.all([
     db.select({ id: bookings.id }).from(bookings).where(and(
       inArray(bookings.status, ["vehicle_handed_over", "ongoing"]),
@@ -104,6 +117,51 @@ export default async function AdminHomePage({ searchParams }: AdminDashboardProp
         lt(serviceBlocks.startAt, monthEnd),
         gt(serviceBlocks.endAt, monthStart),
       )),
+    db.select({
+      id: bookings.id,
+      bookingRef: bookings.bookingRef,
+      startAt: bookings.startAt,
+      status: bookings.status,
+      customerName: customers.name,
+      carName: cars.name,
+      pickupName: locations.name,
+    }).from(bookings)
+      .innerJoin(customers, eq(bookings.customerId, customers.id))
+      .innerJoin(cars, eq(bookings.carId, cars.id))
+      .innerJoin(locations, eq(bookings.pickupLocationId, locations.id))
+      .where(and(
+        gte(bookings.startAt, now),
+        inArray(bookings.status, ["pending", "awaiting_verification", "awaiting_payment", "confirmed"]),
+        or(eq(bookings.status, "confirmed"), isNull(bookings.holdExpiresAt), gt(bookings.holdExpiresAt, now)),
+      )).orderBy(asc(bookings.startAt)).limit(6),
+    db.select({
+      id: bookings.id,
+      bookingRef: bookings.bookingRef,
+      endAt: bookings.endAt,
+      status: bookings.status,
+      customerName: customers.name,
+      carName: cars.name,
+      pickupName: locations.name,
+    }).from(bookings)
+      .innerJoin(customers, eq(bookings.customerId, customers.id))
+      .innerJoin(cars, eq(bookings.carId, cars.id))
+      .innerJoin(locations, eq(bookings.pickupLocationId, locations.id))
+      .where(and(
+        gte(bookings.endAt, now),
+        inArray(bookings.status, ["confirmed", "vehicle_handed_over", "ongoing"]),
+      )).orderBy(asc(bookings.endAt)).limit(6),
+    db.select({
+      id: bookings.id,
+      bookingRef: bookings.bookingRef,
+      createdAt: bookings.createdAt,
+      startAt: bookings.startAt,
+      status: bookings.status,
+      customerName: customers.name,
+      carName: cars.name,
+    }).from(bookings)
+      .innerJoin(customers, eq(bookings.customerId, customers.id))
+      .innerJoin(cars, eq(bookings.carId, cars.id))
+      .orderBy(desc(bookings.createdAt)).limit(6),
   ]);
 
   const requestedCarId = typeof params.carId === "string" ? params.carId : "all";
@@ -230,6 +288,75 @@ export default async function AdminHomePage({ searchParams }: AdminDashboardProp
           })}
         </div>
       </section>
+
+      <section aria-label="Booking activity" className="grid gap-4 xl:grid-cols-2">
+        <DashboardBookingList title="Upcoming pickups" emptyMessage="No upcoming pickups." items={upcomingPickups.map((booking) => ({
+          id: booking.id,
+          bookingRef: booking.bookingRef,
+          when: booking.startAt,
+          customerName: booking.customerName,
+          carName: booking.carName,
+          place: booking.pickupName,
+          status: booking.status,
+          timeLabel: "Pick-up",
+        }))} />
+        <DashboardBookingList title="Upcoming returns" emptyMessage="No upcoming returns." items={upcomingReturns.map((booking) => ({
+          id: booking.id,
+          bookingRef: booking.bookingRef,
+          when: booking.endAt,
+          customerName: booking.customerName,
+          carName: booking.carName,
+          place: booking.pickupName,
+          status: booking.status,
+          timeLabel: "Return",
+        }))} />
+      </section>
+
+      <section aria-labelledby="recent-bookings-title" className="rounded-2xl border border-border bg-bg p-4 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-sm font-semibold text-accent">Latest activity</p><h2 id="recent-bookings-title" className="mt-1 text-xl font-bold">Recently received bookings</h2></div>
+        </div>
+        {recentBookings.length === 0 ? <p className="mt-4 rounded-xl bg-bg-alt p-4 text-sm text-text-muted">No bookings have been received yet.</p> : <ul className="mt-4 divide-y divide-border">
+          {recentBookings.map((booking) => <li key={booking.id}>
+            <Link href={`/admin/bookings/${booking.id}`} className="flex min-h-16 flex-col justify-center gap-1 py-3 hover:text-accent sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <span className="min-w-0"><span className="font-semibold">{booking.bookingRef}</span><span className="text-text-muted"> · {booking.customerName} · {booking.carName}</span></span>
+              <span className="shrink-0 text-sm text-text-muted">{booking.createdAt ? formatDateTime(booking.createdAt) : "Received date unavailable"} · {bookingStatusLabel(booking.status)}</span>
+            </Link>
+          </li>)}
+        </ul>}
+      </section>
     </div>
   );
+}
+
+function DashboardBookingList({
+  title,
+  emptyMessage,
+  items,
+}: {
+  title: string;
+  emptyMessage: string;
+  items: Array<{
+    id: string;
+    bookingRef: string;
+    when: number;
+    customerName: string;
+    carName: string;
+    place: string;
+    status: string;
+    timeLabel: "Pick-up" | "Return";
+  }>;
+}) {
+  return <div className="rounded-2xl border border-border bg-bg p-4 shadow-sm sm:p-6">
+    <h2 className="text-xl font-bold">{title}</h2>
+    {items.length === 0 ? <p className="mt-4 rounded-xl bg-bg-alt p-4 text-sm text-text-muted">{emptyMessage}</p> : <ul className="mt-3 divide-y divide-border">
+      {items.map((item) => <li key={item.id}>
+        <Link href={`/admin/bookings/${item.id}`} className="block py-3 hover:text-accent">
+          <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{item.bookingRef}</span><span className="text-sm text-text-muted">{bookingStatusLabel(item.status)}</span></span>
+          <span className="mt-1 block text-sm">{item.customerName} · {item.carName}</span>
+          <span className="mt-1 block text-sm text-text-muted">{item.timeLabel}: {formatDateTime(item.when)} · {item.place}</span>
+        </Link>
+      </li>)}
+    </ul>}
+  </div>;
 }

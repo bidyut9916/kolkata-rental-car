@@ -93,11 +93,11 @@
 ## PART 6 – Admin: Dashboard, Bookings, Customers
 - [x] 6.1 Dashboard stat cards (live data) (done 2026-12-11)
 - [x] 6.2 Monthly calendar with car filter and click-through (done 2026-12-11)
-- [ ] 6.3 Upcoming pickups/returns + recent bookings
-- [ ] 6.4 Booking list with search and filters
-- [ ] 6.5 Booking detail groups A–E (customer, booking, payment, technical, activity log)
-- [ ] 6.6 Signed document viewing (audited)
-- [ ] 6.7 Actions: approve, reject (with availability recheck)
+- [x] 6.3 Upcoming pickups/returns + recent bookings (done 2026-12-11)
+- [x] 6.4 Booking list with search and filters (done 2026-12-11)
+- [x] 6.5 Booking detail groups A–E (customer, booking, payment, technical, activity log) (done 2026-12-11)
+- [x] 6.6 Signed document viewing (audited) (done 2026-12-11)
+- [x] 6.7 Actions: approve, reject (with availability recheck) (done 2026-12-11)
 - [ ] 6.8 Actions: confirm payment, reschedule (recheck), cancel
 - [ ] 6.9 Download invoice (PDF)
 - [ ] 6.10 Resend email, WhatsApp details link
